@@ -102,6 +102,17 @@ function renderSquadTabs(p){
  return `<p class="form-note">${e(state.data.version)} · ${current.length} 套</p>${tabs(current,'本季阵容')}${archives.length?`<details class="squad-archive"><summary>往期阵容 · ${archives.reduce((n,[id])=>n+groups.get(id).length,0)} 套</summary>${archives.map(([id,label])=>`<details><summary>${e(label)} · ${groups.get(id).length} 套</summary>${tabs(groups.get(id),label)}</details>`).join('')}</details>`:''}`;
 }
 
+function renderCurrentMapVideos(mapId){
+ const clips=(state.library.currentMapVideos||[]).filter(clip=>clip.mapId===mapId);
+ if(!clips.length)return '';
+ return `<section class="evidence-section current-map-videos" aria-label="本版本视频参考"><div class="section-heading"><div><h3>本版本视频参考</h3><p>11月11日维护后发布</p></div></div>${clips.map(clip=>{
+  const source=state.library.sources.find(row=>row.id===clip.sourceId);
+  const kind=clip.type==='guide'?'教学':'实战片段';
+  const platform=source.platform==='youtube'?'YouTube':'B站';
+  return `<article class="source-card"><span class="source-icon" aria-hidden="true">▶</span><div class="source-body"><a href="${e(timestampUrl(source.url,clip.startSeconds))}" target="_blank" rel="noopener noreferrer">${e(clip.title)} · ${formatTime(clip.startSeconds)}–${formatTime(clip.endSeconds)} ↗</a><p>${e(clip.summary)}</p><small>${platform} · ${e(source.author)} · ${e(source.publishedAt)} · ${e(source.versionContext)}</small></div><span class="source-status">${kind}</span></article>`;
+ }).join('')}</section>`;
+}
+
 function renderContent() {
   const m=state.catalog.maps.find(m=>m.id===state.mapId), p=pilotById.get(m.id), knowledge=state.knowledge.get(m.id);
   $('#content').innerHTML=`<div class="breadcrumb">选定你的主场 <span>/</span> ${e(m.modeName)} <span>/</span><span>${e(m.name)}</span></div>
@@ -109,6 +120,7 @@ function renderContent() {
   <div class="battle-stage"><section class="map-overview" aria-label="地图分析"><div class="map-card-label"><span>战术地图</span><small>THE BATTLEGROUND</small></div><div class="map-visual">${picture(m.image,m.name+'地图画面')}<span class="map-caption">点击放大地图 ⤢</span></div><div class="map-explanation"><span class="mode-chip">${glyph[m.mode]} ${e(m.modeName)}</span><h3>${e(modeHints[m.mode]||'地图与模式分析')}</h3><details class="map-intel" ${matchMedia('(min-width: 701px)').matches?'open':''}><summary>地图特点与打法 <span aria-hidden="true">＋</span></summary><p>${e(p?.terrain||'这张地图已收录基础资料。阵容分析仍在整理，请根据模式目标核对地图特点。')}</p><div class="tags">${(p?.tags||[m.disabled?'资料标记为停用':'非停用资料','排位轮换未核实']).map(t=>`<span class="tag">${e(t)}</span>`).join('')}</div><p class="objective">${e(p?.objective||'当前没有经过复核的三人阵容，不从其他同名地图套用推荐。')}</p></details></div></section>
   ${p ? `<section class="squads-section" aria-label="三人阵容"><div class="section-heading"><div><h3>三个人，一套配合<small>BUILD YOUR SQUAD</small></h3><p>先看职责，再选英雄。配合，才是关键。</p></div><span class="section-number">01</span></div>${renderSquadTabs(p)}<div id="team-container"></div></section>`:
   `<div class="empty"><span class="eyebrow">IN THE LIBRARY</span><h3>地图已收录，阵容仍在研究</h3><p>尚无这张地图的已整理阵容。我们不会把缺少依据的组合当成推荐。</p><p><a href="${e(safeUrl(m.source))}" target="_blank" rel="noopener noreferrer">查看原始地图资料 ↗</a></p><button class="action primary back-to-pilots" id="back-pilots">查看已有阵容的地图 →</button></div>`}</div>
+  ${renderCurrentMapVideos(m.id)}
   ${m.disabled?'<div class="version-note"><strong>历史地图资料</strong>数据源将这张地图标记为停用；请勿据此判断当前排位可选地图。</div>':''}
   ${p ? `<div class="version-note"><strong>◷ 选角与配合</strong><span>带「全球总决赛实选」的阵容保留原对手与轮次。其余本季方案依据地图、英雄机制及可用的排位资料推演。请结合对位和国服实际轮换使用。</span></div><section class="evidence-section"><div class="section-heading"><div><h3>推荐从哪里来<small>SOURCES & REASONING</small></h3><p>保留条件，也保留分歧。把每个观点放回它的来源。</p></div><span class="section-number">02</span></div>${renderSources(p)}${renderCandidates(p)}</section>`:''}`;
   if(!p&&knowledge){$('.empty').remove();$('.map-intel>p').textContent=knowledge.evidence[0].summary;}
@@ -357,7 +369,7 @@ function showAbout(){
 
 async function init(){
   try{
-    const responses=await Promise.all([fetch('data/catalog.json?v=20261123-rank2'),fetch('data/recommendations.json?v=20261123-rank2'),fetch('data/patch-review.json?v=20261123-rank2'),fetch('data/library.json?v=20261123-rank2'),fetch('data/pro-drafts.json?v=20261123-rank2'),fetch('data/loadouts.json?v=20261123-rank2')]);
+    const responses=await Promise.all([fetch('data/catalog.json?v=20261123-rank2'),fetch('data/recommendations.json?v=20261123-rank2'),fetch('data/patch-review.json?v=20261123-rank2'),fetch('data/library.json?v=20261124-map-videos'),fetch('data/pro-drafts.json?v=20261123-rank2'),fetch('data/loadouts.json?v=20261123-rank2')]);
     if(responses.some(r=>!r.ok))throw new Error('数据文件无法载入');
     [state.catalog,state.data,state.patches,state.library,state.pro,state.loadouts]=await Promise.all(responses.map(r=>r.json()));
     state.knowledge=indexMapKnowledge(state.library,state.catalog,state.evaluationDate);

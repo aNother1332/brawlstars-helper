@@ -171,6 +171,50 @@
       "recent": true
     },
     {
+      "id": "bilibili:BV1PHypzYEAV",
+      "platform": "bilibili",
+      "title": "【国服排位赛】绿荫球场米娜",
+      "url": "https://www.bilibili.com/video/BV1PHypzYEAV/",
+      "author": "SUnicorn926",
+      "publishedAt": "2026-11-22",
+      "durationSeconds": 353,
+      "kind": "ranked_gameplay",
+      "status": "selected_ranked_frames_reviewed",
+      "visualChecked": true,
+      "reviewedFrameSeconds": [
+        6,
+        22,
+        36,
+        44,
+        65,
+        66,
+        176,
+        279,
+        348
+      ],
+      "reviewedRangesSeconds": [
+        [
+          6,
+          66
+        ],
+        [
+          176,
+          176
+        ],
+        [
+          279,
+          279
+        ],
+        [
+          348,
+          348
+        ]
+      ],
+      "versionContext": "国服11月赛季 · 片头为乱斗风云载入画面",
+      "read": true,
+      "recent": true
+    },
+    {
       "id": "bilibili:BV1z8yezdEMb",
       "platform": "bilibili",
       "url": "https://www.bilibili.com/video/BV1z8yezdEMb/",
@@ -187,6 +231,42 @@
           411
         ]
       ],
+      "recent": true
+    },
+    {
+      "id": "youtube:cKAB2oYPrHs",
+      "platform": "youtube",
+      "title": "How I Got The *NEW* Pro Rank!",
+      "url": "https://www.youtube.com/watch?v=cKAB2oYPrHs",
+      "author": "SpenLC - Brawl Stars",
+      "publishedAt": "2026-11-18",
+      "durationSeconds": 798,
+      "kind": "ranked_gameplay",
+      "status": "selected_ranked_frames_reviewed",
+      "visualChecked": true,
+      "reviewedFrameSeconds": [
+        570,
+        575,
+        606,
+        611,
+        614,
+        619,
+        734,
+        738,
+        742
+      ],
+      "reviewedRangesSeconds": [
+        [
+          570,
+          619
+        ],
+        [
+          734,
+          746
+        ]
+      ],
+      "versionContext": "11月新版大师 III · 画面显示改版后的排位选角和赛前准备界面",
+      "read": true,
       "recent": true
     },
     {
@@ -210,6 +290,10 @@
           320
         ],
         [
+          459,
+          503
+        ],
+        [
           713,
           744
         ],
@@ -230,11 +314,21 @@
           2098
         ],
         [
+          2336,
+          2360
+        ],
+        [
           2408,
           2440
+        ],
+        [
+          2714,
+          2736
         ]
       ],
-      "recent": true
+      "recent": true,
+      "durationSeconds": 2892,
+      "versionContext": "S56 乱斗风云 · 11月维护后的配装教学"
     },
     {
       "id": "youtube:KTwzsb6gdtI",
@@ -289,15 +383,52 @@
       "recent": true
     },
     {
+      "id": "bilibili:BV1PPsp6KEZy",
+      "platform": "bilibili",
+      "title": "现在越来越喜欢玩健次了，用来康蜜娜和铲子都是极好的",
+      "url": "https://www.bilibili.com/video/BV1PPsp6KEZy/",
+      "author": "找到我莎缇拉",
+      "publishedAt": "2026-11-15",
+      "durationSeconds": 268,
+      "kind": "ranked_gameplay",
+      "status": "selected_ranked_frames_reviewed",
+      "visualChecked": true,
+      "reviewedFrameSeconds": [
+        1,
+        7,
+        188,
+        198,
+        220,
+        242
+      ],
+      "reviewedRangesSeconds": [
+        [
+          1,
+          7
+        ],
+        [
+          188,
+          220
+        ],
+        [
+          242,
+          242
+        ]
+      ],
+      "versionContext": "国服11月赛季 · 对战日志标明十面埋伏，载入画面为乱斗风云",
+      "read": true,
+      "recent": true
+    },
+    {
       "id": "bilibili:BV1ihWC65EMn",
       "platform": "bilibili",
-      "url": "https://www.bilibili.com/video/BV1ihWC65EMn",
-      "title": "【TOC若白】《全英雄入门指南》第18期：巴利 酒保在排位赛里没有大家想象的那么弱",
+      "url": "https://www.bilibili.com/video/BV1ihWC65EMn/",
+      "title": "【TOC若白】全英雄入门指南第18期：巴利",
       "author": "荒野乱斗TOC若白",
       "publishedAt": "2026-11-14",
       "dataAsOf": "2026-11-14",
       "read": true,
-      "status": "captions_or_local_asr_read",
+      "status": "full_local_asr_and_selected_frames_read",
       "visualChecked": true,
       "reviewedRangesSeconds": [
         [
@@ -331,7 +462,46 @@
           183
         ]
       ],
-      "originalPublishedAt": "2026-11-14"
+      "originalPublishedAt": "2026-11-14",
+      "versionContext": "11月新版 · 片中讨论拜瑞的新强化"
+    },
+    {
+      "id": "bilibili:BV15tsV6ZEVY",
+      "platform": "bilibili",
+      "title": "麦乐迪：我就这样顶着校园网延迟卡顿用纯糖操作拿下MVP",
+      "url": "https://www.bilibili.com/video/BV15tsV6ZEVY/",
+      "author": "找到我莎缇拉",
+      "publishedAt": "2026-11-14",
+      "durationSeconds": 242,
+      "kind": "ranked_gameplay",
+      "status": "selected_ranked_frames_reviewed",
+      "visualChecked": true,
+      "reviewedFrameSeconds": [
+        0,
+        7,
+        63,
+        88,
+        90,
+        105,
+        110
+      ],
+      "reviewedRangesSeconds": [
+        [
+          0,
+          7
+        ],
+        [
+          63,
+          63
+        ],
+        [
+          88,
+          110
+        ]
+      ],
+      "versionContext": "国服11月赛季 · 对战日志标明遥远的桥，载入画面为乱斗风云",
+      "read": true,
+      "recent": true
     },
     {
       "id": "bilibili:BV1vyWB6FE7p",
@@ -12328,6 +12498,162 @@
       "url": "https://brawlzone.net/maps/knockout/out-in-the-open",
       "currentStrengthEvidence": false,
       "mapCandidateEvidence": true
+    }
+  ],
+  "currentMapVideos": [
+    {
+      "mapId": 15000005,
+      "mode": "Bounty",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "type": "guide",
+      "startSeconds": 474,
+      "endSeconds": 492,
+      "heroesEn": [
+        "Brock"
+      ],
+      "title": "布洛克如何应对佩佩长线",
+      "summary": "SpenLC 把神秘流星对线佩佩作为例子。布洛克需要多一点射程、打得较保守时，可以换用四号火箭。",
+      "heroIds": [
+        16000003
+      ]
+    },
+    {
+      "mapId": 15000072,
+      "mode": "Heist",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "type": "guide",
+      "startSeconds": 474,
+      "endSeconds": 486,
+      "heroesEn": [
+        "Brock"
+      ],
+      "title": "布洛克打长线时的星徽选择",
+      "summary": "SpenLC 点名遥远的桥。需要额外射程时可用四号火箭，适用于偏长线对射的打法。",
+      "heroIds": [
+        16000003
+      ]
+    },
+    {
+      "mapId": 15000072,
+      "mode": "Heist",
+      "sourceId": "bilibili:BV15tsV6ZEVY",
+      "type": "gameplay",
+      "startSeconds": 88,
+      "endSeconds": 110,
+      "heroesEn": [
+        "Melodie",
+        "Rico",
+        "Nani"
+      ],
+      "title": "麦乐迪过桥后贴库输出",
+      "summary": "对局日志显示麦乐迪、瑞科、纳妮对阵柯尔特、拜伦、布洛克。这个片段可看麦乐迪绕到敌方金库侧面后贴库输出的路线。",
+      "heroIds": [
+        16000078,
+        16000004,
+        16000036
+      ]
+    },
+    {
+      "mapId": 15000115,
+      "mode": "Gem Grab",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "type": "guide",
+      "startSeconds": 2714,
+      "endSeconds": 2735,
+      "heroesEn": [
+        "Tara"
+      ],
+      "title": "嗖嗖作响的塔拉选角提醒",
+      "summary": "SpenLC 认为塔拉当前出场少，连嗖嗖作响也很少见到她。若仍选择塔拉，可按队伍是否缺探草在迅捷搭强攻、迅捷搭洞察之间选。",
+      "heroIds": [
+        16000017
+      ]
+    },
+    {
+      "mapId": 15000440,
+      "mode": "Knockout",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "type": "guide",
+      "startSeconds": 2336,
+      "endSeconds": 2358,
+      "heroesEn": [
+        "Piper"
+      ],
+      "title": "佩佩在草图的配装取舍",
+      "summary": "SpenLC 用烈焰凤凰举例说明草多的淘汰图存在配装例外，并提到可按情况带洞察。选择前先考虑对方有没有突进，以及队友能否稳定探草。",
+      "heroIds": [
+        16000015
+      ]
+    },
+    {
+      "mapId": 15000050,
+      "mode": "Brawl Ball",
+      "sourceId": "bilibili:BV1ihWC65EMn",
+      "type": "guide",
+      "startSeconds": 123,
+      "endSeconds": 153,
+      "heroesEn": [
+        "Barley"
+      ],
+      "title": "巴利什么时候适合后手上场",
+      "summary": "若白点名绿荫球场，建议巴利用于后手针对控场阵容。借墙拉扯并控制出手节奏，遇到有效突进或破墙时慎选。",
+      "heroIds": [
+        16000006
+      ]
+    },
+    {
+      "mapId": 15000050,
+      "mode": "Brawl Ball",
+      "sourceId": "bilibili:BV1PHypzYEAV",
+      "type": "gameplay",
+      "startSeconds": 22,
+      "endSeconds": 66,
+      "heroesEn": [
+        "Mina"
+      ],
+      "title": "蜜娜如何借边草换角度",
+      "summary": "可看蜜娜开局从带草边路靠近中场，随对手站位左右换角度。观察她与队友的距离，再判断何时能跟前排一起推进。",
+      "heroIds": [
+        16000097
+      ]
+    },
+    {
+      "mapId": 15000132,
+      "mode": "Brawl Ball",
+      "sourceId": "youtube:cKAB2oYPrHs",
+      "type": "gameplay",
+      "startSeconds": 606,
+      "endSeconds": 619,
+      "heroesEn": [
+        "Rico",
+        "Squeak"
+      ],
+      "title": "瑞科压侧路，队友接球破门",
+      "summary": "第9分30秒画面明确显示 Center Stage。这段里瑞科沿右线借墙弹射，史魁克的范围攻击覆盖中路附近，队友从另一侧跟进接球并进球。",
+      "heroIds": [
+        16000004,
+        16000047
+      ]
+    },
+    {
+      "mapId": 15000011,
+      "mode": "Gem Grab",
+      "sourceId": "bilibili:BV1PPsp6KEZy",
+      "type": "gameplay",
+      "startSeconds": 188,
+      "endSeconds": 220,
+      "heroesEn": [
+        "Kenji",
+        "Spike",
+        "Max"
+      ],
+      "title": "两条草边分压，领先后维持退路",
+      "summary": "对局日志显示健次、斯派克、麦克斯对阵蜜娜、格斯、阿渤。片段可看健次借左侧草边压线，中场右侧仍有队友牵制，宝石领先后再向己方退。",
+      "heroIds": [
+        16000085,
+        16000005,
+        16000032
+      ]
     }
   ],
   "metaObservations": [
