@@ -1,6 +1,6 @@
-import { searchMaps, safeUrl, escapeHtml as e, loadSaved, imageUrl, metaByHero, orderTeams, recentStrength } from './core.js?v=20261114';
+import { searchMaps, safeUrl, escapeHtml as e, loadSaved, imageUrl, metaByHero, orderTeams, recentStrength } from './core.js?v=20261123';
 import { indexMapKnowledge } from './knowledge.js';
-import { rankingSources, rankingView, defaultRankingSource, rankingSourceLabel } from './rankings.js?v=20261114';
+import { rankingSources, rankingView, defaultRankingSource, rankingSourceLabel } from './rankings.js?v=20261123';
 import { casesForMap, professionalReferenceForTeam } from './professional.js';
 import { resolveLoadout, loadoutName } from './loadouts.js';
 
@@ -62,7 +62,7 @@ function renderRankingRows(){
  const isMain=rankingSource===defaultRankingSource(state.library);
  $('#ranking-main').setAttribute('aria-pressed',String(isMain));
  const candidates=new Set((state.knowledge.get(state.mapId)?.candidates||[]).map(c=>c.heroId));
- const chip=(r,label)=>`<button class="rank-hero ${candidates.has(r.hero.id)?'map-candidate':''} ${r.unranked?'rank-unranked':''}" data-ranking-hero="${r.hero.id}" title="${e(r.hero.name)} · ${e(r.hero.en)}">${picture(r.hero.image,r.hero.name)}<span><strong>${label?e(label)+' · ':''}${e(r.hero.name)}</strong><small>${e(r.hero.en)}${candidates.has(r.hero.id)?' · 本图教学候选':''}</small>${r.unranked||r.prediction||r.disputed||r.superseded||r.eligible===false?`<em>${r.patchReviewAfter&&state.evaluationDate>=r.patchReviewAfter?'维护后待复核':r.unranked?'原榜未收录':r.prediction?'预测 · 不加权':r.disputed?'分档待核对':r.superseded?'后续观点已撤回':'旧资料／不加权'}</em>`:''}</span></button>`;
+ const chip=(r,label)=>`<button class="rank-hero ${candidates.has(r.hero.id)?'map-candidate':''} ${r.unranked?'rank-unranked':''}" data-ranking-hero="${r.hero.id}" title="${e(r.hero.name)} · ${e(r.hero.en)}">${picture(r.hero.image,r.hero.name)}<span><strong>${label?e(label)+' · ':''}${e(r.hero.name)}</strong>${r.metaScore!==undefined?`<small>评分 ${r.metaScore.toFixed(1)} · 修正胜率 ${r.adjustedWinRate}%</small>`:''}<small>${e(r.hero.en)}${candidates.has(r.hero.id)?' · 本图教学候选':''}</small>${r.unranked||r.prediction||r.disputed||r.superseded||r.eligible===false?`<em>${r.patchReviewAfter&&state.evaluationDate>=r.patchReviewAfter?'维护后待复核':r.unranked?'原榜未收录':r.prediction?'预测 · 不加权':r.disputed?'分档待核对':r.superseded?'后续观点已撤回':'旧资料／不加权'}</em>`:''}</span></button>`;
  let html='';
  if(view.kind==='comparison'){
   html='<p class="form-note">只对照近三个月可用观点。同作者保留最近观点；分档与 Top 10 各自呈现，不合成为总排名。按中文名排列。</p><div class="ranking-comparison">'+view.rows.map(r=>`<div>${chip(r)}<p>${r.evidence.map(v=>`${e(rankingSourceLabel(v.source))}：${e(v.tier)}`).concat(r.rankEvidence.map(v=>`${e(rankingSourceLabel(v.source))}：第${v.rank}名`)).join('<br>')}</p></div>`).join('')+'</div>';
@@ -71,11 +71,12 @@ function renderRankingRows(){
   const originalUrl=s.originalUrl||s.url;
   const translationUrl=s.translationUrl||(s.platform==='bilibili'?s.url:null);
   const translationPublisher=s.translationPublisher||(s.platform==='bilibili'?s.author:null);
-  const orderNote=view.kind==='ordinal'?'保留原作者 Top 10 顺序；榜外不等于弱势。':s.tierOrderKnown?'同档保留原图排列，不额外生成精确名次。':'同档按中文名排列，不表示名次。';
-  html=`<div class="ranking-provenance"><span class="ranking-edition">${isMain?'主榜':'参考榜'}${s.versionLabel?' · '+e(s.versionLabel):''}</span><h4>${e(s.rankingAuthor||s.author)}</h4><p>榜单日期 ${e((s.dataAsOf||s.publishedAt||'未知').slice(0,10))}${s.dataAsOf&&s.dataAsOf!==s.publishedAt?.slice(0,10)?' · 视频发布 '+e(s.publishedAt.slice(0,10)):''} · ${view.fresh?'近三个月资料':'历史榜单，仅供回看'}${view.kind==='tiers'?' · '+view.totalRanked+' 位已分级 / '+view.totalHeroes+' 位资料':''}</p><div class="ranking-source-links"><a href="${e(safeUrl(originalUrl))}" target="_blank" rel="noopener noreferrer">${s.originalUrl||s.rankingAuthor?'原始榜单':'来源视频'} ↗</a>${translationUrl?`<a href="${e(safeUrl(translationUrl))}" target="_blank" rel="noopener noreferrer">中文讲解：${e(translationPublisher)} ↗</a>`:''}</div><p class="form-note ranking-source-note">${s.visualChecked?'分级关键画面已核对。':'已读取内容片段。'}${s.hasCompleteTierBoard===false?'字幕可确认部分分档，目前已还原 '+view.totalRanked+' / '+view.totalHeroes+' 名；缺项保持未收录，请以原视频为准。 ':''}${e(orderNote)} ${state.library.latestPatchReview?.patchDate?'本榜早于 '+e(state.library.latestPatchReview.patchDate)+' 维护；受改英雄保留原档位，暂停参与推荐强度微调。 ':''}分级是该版本的综合参考，选择阵容仍优先看地图与配合。</p></div>`;
+  const statistical=s.kind==='ranked_statistics_tier';
+  const orderNote=view.kind==='ordinal'?'保留原作者 Top 10 顺序；榜外不等于弱势。':s.tierOrderKnown?'同档保留来源顺序。':'同档按中文名排列，不表示名次。';
+  html=`<div class="ranking-provenance"><span class="ranking-edition">${isMain?'主榜':'参考榜'}${s.versionLabel?' · '+e(s.versionLabel):''}</span><h4>${e(s.rankingAuthor||s.author)}</h4><p>榜单日期 ${e((s.dataAsOf||s.publishedAt||'未知').slice(0,10))}${s.dataAsOf&&s.dataAsOf!==s.publishedAt?.slice(0,10)?' · 视频发布 '+e(s.publishedAt.slice(0,10)):''} · ${view.fresh?'近三个月资料':'历史榜单，仅供回看'}${view.kind==='tiers'?' · '+view.totalRanked+' 位已分级 / '+view.totalHeroes+' 位资料':''}</p><div class="ranking-source-links"><a href="${e(safeUrl(originalUrl))}" target="_blank" rel="noopener noreferrer">${statistical||s.originalUrl||s.rankingAuthor?'原始榜单':'来源视频'} ↗</a>${translationUrl?`<a href="${e(safeUrl(translationUrl))}" target="_blank" rel="noopener noreferrer">中文讲解：${e(translationPublisher)} ↗</a>`:''}</div><p class="form-note ranking-source-note">${statistical?e(s.validityNotes.join(' ')):s.visualChecked?'分级关键画面已核对。':'已读取内容片段。'}${s.hasCompleteTierBoard===false?'字幕可确认部分分档，目前已还原 '+view.totalRanked+' / '+view.totalHeroes+' 名；缺项保持未收录，请以原视频为准。 ':''}${e(orderNote)} ${state.library.latestPatchReview?.patchDate&&(s.dataAsOf||s.publishedAt)<state.library.latestPatchReview.patchDate?'本榜早于 '+e(state.library.latestPatchReview.patchDate)+' 维护；受改英雄保留原档位，暂停参与推荐强度微调。 ':''}分级是该版本的综合参考，选择阵容仍优先看地图与配合。</p></div>`;
   if(view.kind==='ordinal')html+='<div class="rank-grid">'+view.rows.map(r=>chip(r,'#'+r.rank)).join('')+'</div>';
   else{
-   const order=['S','A','B','C','D','F'];
+   const order=['S','A','B','C','D','E','F'];
    const tiers=[...new Set(view.rows.map(r=>r.tier))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
    html+=`<div class="tier-board" aria-label="${isMain?'主榜完整英雄分级':'参考来源英雄分级'}">${tiers.map(t=>{const rows=view.rows.filter(r=>r.tier===t);return `<section class="rank-tier" data-tier="${e(t)}" aria-label="${e(t)}档 ${rows.length}位英雄"><div class="tier-label"><strong>${e(t)}</strong><span>${rows.length} 位</span></div><div class="rank-grid">${rows.map(r=>chip(r)).join('')}</div></section>`;}).join('')}</div>`;
    if(view.unranked.length)html+=`<section class="rank-tier unranked-tier" aria-label="原榜未收录"><div class="tier-label"><strong>未收录</strong><span>${view.unranked.length} 位</span></div><div><p class="form-note">当前资料库中有这些英雄，但原榜没有给出分级；保持未收录，不归入最低档。</p><div class="rank-grid">${view.unranked.map(r=>chip(r)).join('')}</div></div></section>`;
@@ -86,17 +87,29 @@ function renderRankingRows(){
  $('#ranking-results').querySelectorAll('[data-ranking-hero]').forEach(b=>b.addEventListener('click',()=>showHero(Number(b.dataset.rankingHero))));attachImageFallbacks($('#ranking-results'));
 }
 
+function renderSquadTabs(p){
+ const groups=new Map([[state.data.currentSeasonId,[]],...Object.keys(state.data.archiveSeasons||{}).map(id=>[id,[]])]);
+ p.teams.forEach((team,index)=>(groups.get(team.seasonId)||groups.values().next().value).push({team,index}));
+ const tabs=(rows,label)=>{
+  const focusIndex=rows.find(row=>row.index===state.team)?.index??rows[0]?.index;
+  return `<div class="team-tabs" role="tablist" aria-label="${e(label)}">${rows.map(({team,index})=>`<button type="button" role="tab" id="tab-${index}" aria-selected="${index===state.team}" aria-controls="team-panel" tabindex="${index===focusIndex?0:-1}" class="team-tab ${index===state.team?'active':''}" data-team="${index}">${e(team.title)}</button>`).join('')}</div>`;
+ };
+ const current=groups.get(state.data.currentSeasonId);
+ const archives=Object.entries(state.data.archiveSeasons||{}).filter(([id])=>groups.get(id).length);
+ return `<p class="form-note">${e(state.data.version)} · ${current.length} 套</p>${tabs(current,'本季阵容')}${archives.length?`<details class="squad-archive"><summary>往期阵容 · ${archives.reduce((n,[id])=>n+groups.get(id).length,0)} 套</summary>${archives.map(([id,label])=>`<details><summary>${e(label)} · ${groups.get(id).length} 套</summary>${tabs(groups.get(id),label)}</details>`).join('')}</details>`:''}`;
+}
+
 function renderContent() {
   const m=state.catalog.maps.find(m=>m.id===state.mapId), p=pilotById.get(m.id), knowledge=state.knowledge.get(m.id);
   $('#content').innerHTML=`<div class="breadcrumb">选定你的主场 <span>/</span> ${e(m.modeName)} <span>/</span><span>${e(m.name)}</span></div>
   <div class="map-title-row"><div><div class="mode-overline">${e(m.mode.toUpperCase())} / CLASSIC 3V3</div><h2>${e(m.name)}</h2><span class="en">${e(m.en)}</span></div><div class="map-actions"><button id="favorite-map" class="action" aria-pressed="${state.favorites.has(m.id)}">${state.favorites.has(m.id)?'★ 已收藏':'☆ 收藏'}</button><button id="share-map" class="action" aria-label="复制当前地图链接">↗ 分享</button></div></div>
   <div class="battle-stage"><section class="map-overview" aria-label="地图分析"><div class="map-card-label"><span>战术地图</span><small>THE BATTLEGROUND</small></div><div class="map-visual">${picture(m.image,m.name+'地图画面')}<span class="map-caption">点击放大地图 ⤢</span></div><div class="map-explanation"><span class="mode-chip">${glyph[m.mode]} ${e(m.modeName)}</span><h3>${e(modeHints[m.mode]||'地图与模式分析')}</h3><details class="map-intel" ${matchMedia('(min-width: 701px)').matches?'open':''}><summary>地图特点与打法 <span aria-hidden="true">＋</span></summary><p>${e(p?.terrain||'这张地图已收录基础资料。阵容分析仍在整理，请根据模式目标核对地图特点。')}</p><div class="tags">${(p?.tags||[m.disabled?'资料标记为停用':'非停用资料','排位轮换未核实']).map(t=>`<span class="tag">${e(t)}</span>`).join('')}</div><p class="objective">${e(p?.objective||'当前没有经过复核的三人阵容，不从其他同名地图套用推荐。')}</p></details></div></section>
-  ${p ? `<section class="squads-section" aria-label="三人阵容"><div class="section-heading"><div><h3>三个人，一套配合<small>BUILD YOUR SQUAD</small></h3><p>先看职责，再选英雄。配合，才是关键。</p></div><span class="section-number">01</span></div><div class="team-tabs" role="tablist" aria-label="阵容方案">${p.teams.map((t,i)=>`<button role="tab" id="tab-${i}" aria-selected="${i===state.team}" aria-controls="team-panel" tabindex="${i===state.team?0:-1}" class="team-tab ${i===state.team?'active':''}" data-team="${i}"><span>0${i+1}</span>${e(t.title)}</button>`).join('')}</div><div id="team-container"></div></section>`:
+  ${p ? `<section class="squads-section" aria-label="三人阵容"><div class="section-heading"><div><h3>三个人，一套配合<small>BUILD YOUR SQUAD</small></h3><p>先看职责，再选英雄。配合，才是关键。</p></div><span class="section-number">01</span></div>${renderSquadTabs(p)}<div id="team-container"></div></section>`:
   `<div class="empty"><span class="eyebrow">IN THE LIBRARY</span><h3>地图已收录，阵容仍在研究</h3><p>尚无这张地图的已整理阵容。我们不会把缺少依据的组合当成推荐。</p><p><a href="${e(safeUrl(m.source))}" target="_blank" rel="noopener noreferrer">查看原始地图资料 ↗</a></p><button class="action primary back-to-pilots" id="back-pilots">查看已有阵容的地图 →</button></div>`}</div>
   ${m.disabled?'<div class="version-note"><strong>历史地图资料</strong>数据源将这张地图标记为停用；请勿据此判断当前排位可选地图。</div>':''}
-  ${p ? `<div class="version-note"><strong>◷ 阵容研究试点</strong><span>以下队伍均为机制推导，尚未完成国服当前版本与三人实战验证。来源包括旧版攻略和无日期资料，不代表当前强度排名；国服同步与当前排位轮换尚未核实。</span></div><section class="evidence-section"><div class="section-heading"><div><h3>推荐从哪里来<small>SOURCES & REASONING</small></h3><p>保留条件，也保留分歧。把每个观点放回它的来源。</p></div><span class="section-number">02</span></div>${renderSources(p)}${renderCandidates(p)}</section>`:''}`;
+  ${p ? `<div class="version-note"><strong>◷ 选角与配合</strong><span>带「全球总决赛实选」的阵容保留原对手与轮次。其余本季方案依据地图、英雄机制及可用的排位资料推演。请结合对位和国服实际轮换使用。</span></div><section class="evidence-section"><div class="section-heading"><div><h3>推荐从哪里来<small>SOURCES & REASONING</small></h3><p>保留条件，也保留分歧。把每个观点放回它的来源。</p></div><span class="section-number">02</span></div>${renderSources(p)}${renderCandidates(p)}</section>`:''}`;
   if(!p&&knowledge){$('.empty').remove();$('.map-intel>p').textContent=knowledge.evidence[0].summary;}
-  if(p){const summary=document.createElement('p');summary.className='coverage-summary';summary.textContent=`${p.teams.length} 套阵容推导 · ${knowledge?.sourceCount||0} 个已读地图来源${p.overallStatus?.includes('仅Wiki')?' · 仅无日期Wiki候选，作为实验方案':''} · 不代表当前排位轮换`;$('.map-overview').append(summary);}
+  if(p){const summary=document.createElement('p');summary.className='coverage-summary';summary.textContent=`${p.teams.filter(t=>t.seasonId===state.data.currentSeasonId).length} 套本季阵容 · ${knowledge?.sourceCount||0} 个已读地图来源${p.overallStatus?.includes('仅Wiki')?' · 仅无日期Wiki候选，作为实验方案':''} · 不代表当前排位轮换`;$('.map-overview').append(summary);}
   attachImageFallbacks($('#content'));
   if(state.catalog.maps.filter(row=>row.en===m.en&&row.mode===m.mode&&!row.disabled).length>1){$('.map-title-row .en').textContent+=` · 地图 ID ${m.id}`;}
   $('#favorite-map').addEventListener('click',()=>{state.favorites.has(m.id)?state.favorites.delete(m.id):state.favorites.add(m.id);save('brawl-favorites',[...state.favorites]);renderList();renderContent();});
@@ -105,8 +118,21 @@ function renderContent() {
   $('#back-pilots')?.addEventListener('click',()=>{state.pilotOnly=true;state.researchOnly=false;$('#search').value='';$('#mode').value='';state.favoritesOnly=false;updateFilters();selectMap(15000007);});
   if(p){renderTeam(p);document.querySelectorAll('[data-team]').forEach(button=>{
     button.addEventListener('click',event=>changeTeam(Number(button.dataset.team),p,event.detail>0));
-    button.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();let index=event.key==='Home'?0:event.key==='End'?p.teams.length-1:(state.team+(event.key==='ArrowRight'?1:-1)+p.teams.length)%p.teams.length;changeTeam(index,p);$(`#tab-${index}`).focus();}});
+    button.addEventListener('keydown',event=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+      event.preventDefault();
+      const tabs=[...button.closest('[role="tablist"]').querySelectorAll('[data-team]')];
+      const offset=tabs.indexOf(button);
+      const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(offset+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+      changeTeam(Number(tabs[next].dataset.team),p);
+      tabs[next].focus();
+    });
   });}
+  if(p)document.querySelectorAll('.squad-archive, .squad-archive details').forEach(details=>details.addEventListener('toggle',()=>{
+    if(!details.open&&details.querySelector('[aria-selected="true"]')){
+      changeTeam(p.teams.findIndex(team=>team.seasonId===state.data.currentSeasonId),p);
+    }
+  }));
   if(p)renderRecentContext(p);
   renderProCases(m);
   if(knowledge)renderKnowledge(m,knowledge);
@@ -136,7 +162,13 @@ function renderProCases(map){
 }
 function renderProHub(){
  const cases=state.pro.cases.filter(c=>casesForMap(state.pro,state.catalog,c.mapId).includes(c));
- $('#pro-hub').innerHTML=`<details class="pro-hub"><summary>职业选禁研究 · ${cases.length} 个已核验阵容案例 · ${[...pilotById.values()].reduce((sum,m)=>sum+m.teams.filter(t=>professionalReferenceForTeam(t,state.pro,state.catalog,m.mapId)).length,0)} 套不同三英雄职业模板 · ${new Set(cases.map(c=>c.event)).size} 场赛事</summary><p class="form-note">${e(state.pro.notice)}</p>${renderProEventGroups(cases)}</details>`;
+ const maps=state.data.maps.map(map=>({map,count:map.teams.filter(t=>t.worldsAppearances?.length).length})).filter(row=>row.count);
+ const worlds=state.data.worlds;
+ $('#pro-hub').innerHTML=`<details class="pro-hub"><summary>职业阵容研究 · 东京全球总决赛与往期赛事</summary><details class="pro-event-group"><summary>2026 东京全球总决赛 · ${worlds.seriesCount} 场系列赛 · ${maps.length} 张地图</summary><p><a href="${e(safeUrl(worlds.source))}" target="_blank" rel="noopener noreferrer">逐局赛事数据 ↗</a></p>${maps.map(({map,count})=>`<p><button class="map-link" data-worlds-map="${map.mapId}">${e(map.nameZh)} · ${e(map.nameEn)} · ${count} 套实选 →</button></p>`).join('')}</details><p class="form-note">${e(state.pro.notice)}</p>${renderProEventGroups(cases)}</details>`;
+ $('#pro-hub').querySelectorAll('[data-worlds-map]').forEach(b=>b.addEventListener('click',()=>{
+  selectMap(Number(b.dataset.worldsMap));
+  $('.squads-section')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+ }));
  $('#pro-hub').querySelectorAll('[data-pro-map]').forEach(b=>b.addEventListener('click',()=>{selectMap(Number(b.dataset.proMap));$('.pro-section')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}));
 }
 function renderProEventGroups(cases){
@@ -165,7 +197,28 @@ function renderRecentContext(p){
  block.innerHTML=`<summary>近期英雄与配合观点 · ${relevant.length} 条（综合观点，不代替地图判断）</summary>${relevant.map(c=>{const s=sources.get(c.sourceId);return `<div class="source-card"><span class="source-icon">${s.platform==='bilibili'?'B':'▶'}</span><div class="source-body"><a href="${e(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer">${e(s.author)} · ${e(s.publishedAt.slice(0,10))} · ${formatTime(c.startSeconds)} ↗</a><p>${e(c.summary)}</p><small>${e(c.condition||'保留原视频的适用条件。')}</small></div></div>`;}).join('')}`;
  $('.evidence-section').append(block);
 }
-function changeTeam(index,p,animate=false,caseId=null){state.team=index;state.professionalCaseId=caseId;document.querySelectorAll('[data-team]').forEach(b=>{const active=Number(b.dataset.team)===index;b.classList.toggle('active',active);b.setAttribute('aria-selected',active);b.tabIndex=active?0:-1;});renderTeam(p);if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#team-panel').animate([{opacity:.35,transform:'translateY(7px) scale(.985)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:200,easing:'cubic-bezier(0.23,1,0.32,1)'});}
+function changeTeam(index,p,animate=false,caseId=null){
+ const selected=document.querySelector(`[data-team="${index}"]`);
+ if(!selected)return;
+ for(let parent=selected.parentElement;parent;parent=parent.parentElement){
+  if(parent.tagName==='DETAILS')parent.open=true;
+ }
+ state.team=index;
+ state.professionalCaseId=caseId;
+ document.querySelectorAll('[role="tablist"]').forEach(list=>{
+  const tabs=[...list.querySelectorAll('[data-team]')];
+  const selectedInList=tabs.includes(selected);
+  tabs.forEach((tab,i)=>{
+   const active=tab===selected;
+   tab.classList.toggle('active',active);
+   tab.setAttribute('aria-selected',String(active));
+   tab.tabIndex=active||!selectedInList&&i===0?0:-1;
+  });
+ });
+ renderTeam(p);
+ if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#team-panel').animate([{opacity:.35,transform:'translateY(7px) scale(.985)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:200,easing:'cubic-bezier(0.23,1,0.32,1)'});
+}
+
 function renderProfessionalTeamEvidence(ref){
  const c=ref.case;
  const names=side=>side.heroIds.map(id=>heroById.get(id)?.name||id).join(' / ');
@@ -207,14 +260,26 @@ function renderTeamLearningSources(team,p){
  if(!team.lastReviewedAt)return '';
  const refs=team.evidenceRefs.map(id=>sourceById.get(id)).filter(s=>s&&(s.publishedAt||'')>='2026-11-07');
  if(!refs.length)return '';
- return `<details><summary>本组近期学习依据 · ${refs.length} 个来源</summary>${refs.map(s=>{const ref=p.mechanismEvidence.find(r=>r.sourceId===s.id);return `<p><a href="${e(safeUrl(ref?.url||s.url))}" target="_blank" rel="noopener noreferrer">${e(s.author||s.title)} · ${e(s.publishedAt||'日期未知')} ${ref?formatTime(ref.startSeconds):''} ↗</a><br>${e(ref?.claim||s.title)}</p>`;}).join('')}<p class="form-note">地图教学点名英雄不等于作者推荐了本组完整三人；仅标注“训练赛观察”的组合核对了三名英雄一起出现。</p></details>`;
+ return `<details><summary>本组近期学习依据 · ${refs.length} 个来源</summary>${refs.map(s=>{const ref=p.mechanismEvidence.find(r=>r.sourceId===s.id);return `<p><a href="${e(safeUrl(ref?.url||s.url))}" target="_blank" rel="noopener noreferrer">${e(s.author||s.title)} · ${e(s.publishedAt||'日期未知')} ${ref?.startSeconds!==undefined?formatTime(ref.startSeconds):''} ↗</a><br>${e(ref?.claim||s.title)}</p>`;}).join('')}<p class="form-note">地图教学和单英雄数据用于推导。职业比赛与训练赛的实选记录见各自的来源卡片。</p></details>`;
+}
+function renderWorldsEvidence(team){
+ if(!team.worldsAppearances?.length)return '';
+ const source=sourceById.get('brawlhub:world-finals-2026');
+ const appearances=team.worldsAppearances;
+ const rows=appearances.map(item=>{
+  const heroes=item.opponentHeroIds.map(id=>heroById.get(id)?.name||id).join(' / ');
+  return `<li><strong>${e(item.date)} · ${e(item.stage)}</strong><br>${e(item.team)} 对 ${e(item.opponent)}（${e(heroes)}）<br>第 ${item.set} 小场 · 第 ${item.round} 局 · ${e(item.result)} · <a href="${e(safeUrl(item.replay))}" target="_blank" rel="noopener noreferrer">当天官方回放 ↗</a></li>`;
+ }).join('');
+ const guide=team.videoGuide;
+ const guideSource=guide&&sourceById.get(guide.sourceId);
+ return `<div class="team-evidence worlds-evidence"><strong>东京全球总决赛 · ${appearances.length} 次出场</strong><a href="${e(safeUrl(source.url))}" target="_blank" rel="noopener noreferrer">BrawlHub 逐局选角 ↗</a>${guideSource?`<a href="${e(timestampUrl(guideSource.url,guide.startSeconds))}" target="_blank" rel="noopener noreferrer">若白赛事复盘 · ${formatTime(guide.startSeconds)} ↗</a>`:''}<details><summary>查看原对手和出场轮次</summary><ul>${rows}</ul></details></div>`;
 }
 function renderTeam(p) {
   const t=p.teams[state.team];
   const proRef=professionalReferenceForTeam(t,state.pro,state.catalog,state.mapId,state.professionalCaseId);
   const observedStats=t.teamStats;
   const teamEvidence=proRef?renderProfessionalTeamEvidence(proRef):observedStats?`<div class="team-evidence"><strong>${observedStats.indexedSnapshot?'地图排位组合样本 · 索引快照':'近期排位三人组记录'}</strong><span>${observedStats.indexedSnapshot?'来源记录 ':''}${(observedStats.winRate*100).toFixed(1)}% ${observedStats.games===null?'· 组合场数未公开':`· ${observedStats.games} 场 / ${observedStats.players} 名玩家 / ${observedStats.indexedSnapshot?'来源标注':'近 '}${observedStats.periodDays} 天${observedStats.indexedSnapshot?'窗口':''}`}</span><small>${e(observedStats.note||'群体描述数据，不代表你们的预期胜率。')}</small></div>`:'';
-  $('#team-container').innerHTML=`<article class="team-panel" id="team-panel" role="tabpanel" aria-labelledby="tab-${state.team}"><div class="team-header"><div><h4>${e(t.title)}</h4><p>三人组队 · 基本沟通 · 中等偏上水平${t.lastReviewedAt?` · 更新 ${e(t.lastReviewedAt)} · ${e(t.confidence||'中')}置信度`: ''}</p></div><span class="inference-badge">${proRef?'职业实选 · 配合为推导':t.observedReference?'训练赛观察 · 配合为推导':observedStats?(observedStats.indexedSnapshot?'组合样本快照 · 配合为推导':'排位实测组合 · 配合解释为推导'):'机制推导 · 待验证'}</span></div><div class="hero-grid">${t.members.map(member=>{const h=heroById.get(member.heroId);return `<div class="hero-unit"><button class="hero-card" data-hero="${h.id}" aria-label="查看${e(h.name)}资料"><span class="hero-info-hint">↗</span>${picture(h.image,h.name,'','eager')}<strong>${e(h.name)}</strong><span class="hero-en">${e(h.en)}</span><span class="role">${e(member.role)}</span></button>${renderLoadout(h)}</div>`;}).join('')}</div><div class="team-body"><p class="loadout-policy">✚ 妙具与星徽分别查证 · 仅用近三个月资料 · 地图／模式建议优先，其次通用建议。没有无条件首选时保留暂缺或条件备选。来源涉及巴菲等强化时，请先查看条件；当前版本与国服同步尚未完整核实。</p>${teamEvidence}${renderObservedTeamReference(t)}${renderTeamLearningSources(t,p)}${renderOtherProEvidence(t,proRef)}<div class="detail-label">↗ 怎么配合<span class="line"></span></div><p>${e(t.synergy)}</p><div class="risk-box"><strong>△ 需要注意</strong><p>${e(t.risk)}</p>${(t.reviewWarnings||[]).map(w=>`<p class="review-alert">${e(w.summary)} <a href="${e(safeUrl(w.url))}" target="_blank" rel="noopener noreferrer">来源 ${formatTime(w.startSeconds)} ↗</a></p>`).join('')}</div><details><summary>关键配置与使用条件</summary><p>${e(t.loadout)}</p><p>上方英雄卡新增有来源的妙具、星徽参考；此处为原阵容的使用条件，部分旧配装备注尚待更新。技能数值及当前版本适用性仍待核实。</p></details>${t.substitutions.length?`<details><summary>可选替补 · 替换会改变什么</summary>${t.substitutions.map(s=>`<p>${e(heroById.get(t.members[s.position].heroId).name)} → ${e(heroById.get(s.heroId).name)}：${e(s.tradeoff)}</p>`).join('')}</details>`:''}<div class="team-bottom"><button class="action" id="copy-team">⧉ 复制阵容</button><button class="action" id="feedback-button">＋ 记录实战反馈</button><span>资料库更新 ${e(state.data.updatedAt)} · 尚未验证当前版本</span></div></div></article>`;
+  $('#team-container').innerHTML=`<article class="team-panel" id="team-panel" role="tabpanel" aria-labelledby="tab-${state.team}"><div class="team-header"><div><h4>${e(t.title)}</h4><p>三人组队 · 基本沟通 · 中等偏上水平${t.lastReviewedAt?` · 更新 ${e(t.lastReviewedAt)}${t.worldsAppearances?.length?'':` · ${e(t.confidence||'中')}置信度`}`: ''}</p></div><span class="inference-badge">${t.worldsAppearances?.length?'全球总决赛实选':proRef?'职业实选 · 配合为推导':t.observedReference?'训练赛观察 · 配合为推导':observedStats?(observedStats.indexedSnapshot?'组合样本快照 · 配合为推导':'排位实测组合 · 配合解释为推导'):'机制推导 · 待验证'}</span></div><div class="hero-grid">${t.members.map(member=>{const h=heroById.get(member.heroId);return `<div class="hero-unit"><button class="hero-card" data-hero="${h.id}" aria-label="查看${e(h.name)}资料"><span class="hero-info-hint">↗</span>${picture(h.image,h.name,'','eager')}<strong>${e(h.name)}</strong><span class="hero-en">${e(h.en)}</span><span class="role">${e(member.role)}</span></button>${renderLoadout(h)}</div>`;}).join('')}</div><div class="team-body"><p class="loadout-policy">✚ 妙具与星徽分别查证 · 仅用近三个月资料 · 地图／模式建议优先，其次通用建议。没有无条件首选时保留暂缺或条件备选。来源涉及巴菲等强化时，请先查看条件；当前版本与国服同步尚未完整核实。</p>${renderWorldsEvidence(t)}${teamEvidence}${renderObservedTeamReference(t)}${renderTeamLearningSources(t,p)}${renderOtherProEvidence(t,proRef)}<div class="detail-label">↗ 怎么配合<span class="line"></span></div><p>${e(t.synergy)}</p><div class="risk-box"><strong>△ 需要注意</strong><p>${e(t.risk)}</p>${(t.reviewWarnings||[]).map(w=>`<p class="review-alert">${e(w.summary)} <a href="${e(safeUrl(w.url))}" target="_blank" rel="noopener noreferrer">来源 ${formatTime(w.startSeconds)} ↗</a></p>`).join('')}</div><details><summary>关键配置与使用条件</summary><p>${e(t.loadout)}</p><p>上方英雄卡新增有来源的妙具、星徽参考；此处为原阵容的使用条件，部分旧配装备注尚待更新。技能数值及当前版本适用性仍待核实。</p></details>${t.substitutions.length?`<details><summary>可选替补 · 替换会改变什么</summary>${t.substitutions.map(s=>`<p>${e(heroById.get(t.members[s.position].heroId).name)} → ${e(heroById.get(s.heroId).name)}：${e(s.tradeoff)}</p>`).join('')}</details>`:''}<div class="team-bottom"><button class="action" id="copy-team">⧉ 复制阵容</button><button class="action" id="feedback-button">＋ 记录实战反馈</button><span>资料库更新 ${e(state.data.updatedAt)} · 尚未验证当前版本</span></div></div></article>`;
   attachImageFallbacks($('#team-container'));
   $('#team-container').querySelectorAll('[data-loadout-hero] details').forEach(details=>details.addEventListener('toggle',()=>{
     if(details.open&&matchMedia('(max-width:600px)').matches){
@@ -234,7 +299,7 @@ function renderTeam(p) {
   const affected=state.patches.changes.filter(change=>t.members.some(member=>heroById.get(member.heroId).en===change.heroEn));
   if(affected.length){const details=document.createElement('details');details.innerHTML=`<summary>本组相关平衡调整 · ${affected.length} 位英雄</summary>${affected.map(change=>`<p><strong>${e(state.catalog.heroes.find(h=>h.en===change.heroEn)?.name||change.heroEn)}</strong>：${e(change.note)}</p>`).join('')}<p><a href="${e(safeUrl(state.patches.url))}" target="_blank" rel="noopener noreferrer">${e(state.patches.title)} ↗</a></p><p>已核对11月11日维护与11月3日基础改动；尚未证实完整历史与国服同步情况。</p>`;$('.team-body').insertBefore(details,$('.team-bottom'));}
   document.querySelectorAll('[data-hero]').forEach(b=>b.addEventListener('click',()=>showHero(Number(b.dataset.hero))));
-  $('#copy-team').addEventListener('click',()=>{const m=state.catalog.maps.find(m=>m.id===state.mapId);copy(`${m.name} · ${m.modeName}\n${t.title}\n${t.members.map(v=>{const h=heroById.get(v.heroId),r=resolveLoadout(state.loadouts,h,m,state.evaluationDate);return `${h.name}：${v.role}\n妙具：${r.gadget.selected?.name||'暂缺无条件推荐'}；星徽：${r.starPower.selected?.name||'暂缺无条件推荐'}（来源与备选条件请查看网页）`;}).join('\n')}\n配合：${t.synergy}\n风险：${t.risk}\n注意：${proRef?'职业三英雄已核验，配合解释为推导；原对手为 '+proRef.opponent.name+'（'+proRef.opponent.heroIds.map(id=>heroById.get(id).name).join(' / ')+'），回放 '+proRef.case.finalRosterUrl+'。':'机制推导。'}当前版本与国服适用性待验证。\n${location.href}`,'阵容说明已复制');});
+  $('#copy-team').addEventListener('click',()=>{const m=state.catalog.maps.find(m=>m.id===state.mapId);copy(`${m.name} · ${m.modeName}\n${t.title}\n${t.members.map(v=>{const h=heroById.get(v.heroId),r=resolveLoadout(state.loadouts,h,m,state.evaluationDate);return `${h.name}：${v.role}\n妙具：${r.gadget.selected?.name||'暂缺无条件推荐'}；星徽：${r.starPower.selected?.name||'暂缺无条件推荐'}（来源与备选条件请查看网页）`;}).join('\n')}\n配合：${t.synergy}\n风险：${t.risk}\n注意：${t.worldsAppearances?.length?'全球总决赛实选，配合参考见网页。官方回放：'+t.worldsAppearances[0].replay+'。':proRef?'职业三英雄已核验，配合解释为推导；原对手为 '+proRef.opponent.name+'（'+proRef.opponent.heroIds.map(id=>heroById.get(id).name).join(' / ')+'），回放 '+proRef.case.finalRosterUrl+'。':'机制推导。'}当前版本与国服适用性待验证。\n${location.href}`,'阵容说明已复制');});
   $('#feedback-button').addEventListener('click',()=>showFeedback(p,t));
 }
 function renderSources(p){return p.mechanismEvidence.map(ref=>{const s=sourceById.get(ref.sourceId);const type=s.evidenceType==='scrim_visual_roster'?'训练赛转载关键画面核对':s.evidenceType==='ranked_map_statistics'?'排位单英雄与三人组合样本':s.evidenceType==='map_statistics'?'地图统计候选，样本混合排位与普通3v3':s.evidenceType==='professional_visual_roster'?'职业最终阵容画面已核验':s.evidenceType==='automatic_captions'?'已读取自动字幕':s.evidenceType==='local_asr'?'已读取本地音频转写':s.evidenceType==='community_wiki'?'已读取 Wiki 资料':'已读取网页资料';return `<div class="source-card"><span class="source-icon">${s.evidenceType==='ranked_map_statistics'?'排':s.evidenceType==='map_statistics'?'数':s.evidenceType==='community_wiki'?'W':s.platform==='bilibili'?'B':'▶'}</span><div class="source-body"><a href="${e(safeUrl(ref.url||s.url))}" target="_blank" rel="noopener noreferrer">${e(s.author||s.title)} · ${ref.startSeconds!==undefined?formatTime(ref.startSeconds):e(ref.section||'地图说明')} ↗</a><p>${e(ref.claim)}</p><small>${e(['map_statistics','ranked_map_statistics'].includes(s.evidenceType)?'读取于 '+(s.retrievedAt||s.dataAsOf||'日期未知'):s.publishedAt||'无发布日期')} · ${e(type)} · ${ref.completeTeamObserved?'包含完整三人阵容':'未观察到完整三人阵容'}</small></div><span class="source-status">${e(statusText[s.status]||'待复核')}</span></div>`;}).join('');}
@@ -284,16 +349,18 @@ async function copy(text,message){try{await navigator.clipboard.writeText(text);
 function updateFilters(){for(const [selector,active]of[['#pilot-toggle',state.pilotOnly],['#research-toggle',state.researchOnly],['#all-toggle',!state.pilotOnly&&!state.researchOnly],['#favorites-toggle',state.favoritesOnly]]){const b=$(selector);b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);}renderList();}
 function showAbout(){
  const count=state.data.maps.reduce((n,m)=>n+m.teams.length,0),read=state.library.sources.filter(s=>s.read),videos=state.library.sources.filter(s=>['bilibili','youtube'].includes(s.platform)),web=state.library.sources.filter(s=>s.platform==='web');
- showDialog(`<div class="dialog-copy"><span class="eyebrow">ABOUT THE LAB</span><h2>先看依据，再看阵容。</h2><p>为中等偏上玩家的三人组队设计。以攻略证据、地图结构和职责互补整理方案，不提供交互式 BP；职业选禁作为配合案例学习，不声称已经算出当前最强阵容。</p><div class="method-stat"><div><strong>${state.knowledge.size}</strong>有资料的地图</div><div><strong>${state.data.maps.length}</strong>有阵容的地图</div><div><strong>${count}</strong>机制推导阵容</div></div><h3>证据与验证状态</h3><p>${e(state.data.notice)}</p><p>资料库有 ${videos.length} 条视频来源（已读取 ${read.filter(s=>['bilibili','youtube'].includes(s.platform)).length} 条）和 ${web.length} 条网页来源。只有明确标记的来源核对过关键画面；自动字幕、音频转写可能误认专名。网页地图样本用于候选筛选，不当作英雄综合强度排名或三人队胜率。</p><h3>时效、分歧与地图变体</h3><p>英雄强度按使用当天滚动筛选三个月；地图结构可以参考旧资料，但仍需核对是否改动。超级猪猪等变体不自动套用到普通地图。综合榜只在地图和配合适配相同的方案内微调，作者分歧保留。</p><h3>资料更新与名称</h3><p>基础游戏数据生成于 ${e(state.catalog.generatedAt.slice(0,10))}，抓取于 ${e(state.catalog.fetchedOn)}。${e(state.catalog.localeNote)} 当前排位轮换与国服完整补丁同步仍需单独核实。</p><h3>隐私与反馈</h3><p>收藏和实战反馈只存本机浏览器，支持导出。清除网站数据会删除记录。无账号、无分析追踪。</p><h3>素材来源</h3><p>地图和头像来自Brawlify公开仓库，素材归Supercell及相关权利人所有。本工具与Supercell无隶属关系。</p><p><a href="https://brawlapi.com/api" target="_blank" rel="noopener noreferrer">BrawlAPI ↗</a> · <a href="https://github.com/Brawlify/CDN" target="_blank" rel="noopener noreferrer">Brawlify CDN ↗</a></p></div>`);
+ showDialog(`<div class="dialog-copy"><span class="eyebrow">ABOUT THE LAB</span><h2>先看依据，再看阵容。</h2><p>为中等偏上玩家的三人组队设计。以攻略证据、地图结构和职责互补整理方案，不提供交互式 BP；职业选禁作为配合案例学习，不声称已经算出当前最强阵容。</p><div class="method-stat"><div><strong>${state.knowledge.size}</strong>有资料的地图</div><div><strong>${state.data.maps.length}</strong>有阵容的地图</div><div><strong>${count}</strong>阵容方案</div></div><h3>证据与验证状态</h3><p>${e(state.data.notice)}</p><p>资料库有 ${videos.length} 条视频来源（已读取 ${read.filter(s=>['bilibili','youtube'].includes(s.platform)).length} 条）和 ${web.length} 条网页来源。只有明确标记的来源核对过关键画面；自动字幕、音频转写可能误认专名。网页地图样本用于候选筛选，不当作英雄综合强度排名或三人队胜率。</p><h3>时效、分歧与地图变体</h3><p>英雄强度按使用当天滚动筛选三个月；地图结构可以参考旧资料，但仍需核对是否改动。超级猪猪等变体不自动套用到普通地图。综合榜只在地图和配合适配相同的方案内微调，作者分歧保留。</p><h3>资料更新与名称</h3><p>基础游戏数据生成于 ${e(state.catalog.generatedAt.slice(0,10))}，抓取于 ${e(state.catalog.fetchedOn)}。${e(state.catalog.localeNote)} 当前排位轮换与国服完整补丁同步仍需单独核实。</p><h3>隐私与反馈</h3><p>收藏和实战反馈只存本机浏览器，支持导出。清除网站数据会删除记录。无账号、无分析追踪。</p><h3>素材来源</h3><p>地图和头像来自Brawlify公开仓库，素材归Supercell及相关权利人所有。本工具与Supercell无隶属关系。</p><p><a href="https://brawlapi.com/api" target="_blank" rel="noopener noreferrer">BrawlAPI ↗</a> · <a href="https://github.com/Brawlify/CDN" target="_blank" rel="noopener noreferrer">Brawlify CDN ↗</a></p></div>`);
 }
 
 async function init(){
   try{
-    const responses=await Promise.all([fetch('data/catalog.json?v=20261114'),fetch('data/recommendations.json?v=20261114'),fetch('data/patch-review.json?v=20261114'),fetch('data/library.json?v=20261114'),fetch('data/pro-drafts.json?v=20261114'),fetch('data/loadouts.json?v=20261114')]);
+    const responses=await Promise.all([fetch('data/catalog.json?v=20261123'),fetch('data/recommendations.json?v=20261123'),fetch('data/patch-review.json?v=20261123'),fetch('data/library.json?v=20261123'),fetch('data/pro-drafts.json?v=20261123'),fetch('data/loadouts.json?v=20261123')]);
     if(responses.some(r=>!r.ok))throw new Error('数据文件无法载入');
     [state.catalog,state.data,state.patches,state.library,state.pro,state.loadouts]=await Promise.all(responses.map(r=>r.json()));
     state.knowledge=indexMapKnowledge(state.library,state.catalog,state.evaluationDate);
-    state.meta=metaByHero({...state.library,asOf:state.evaluationDate});state.data.maps.forEach(m=>{m.teams=orderTeams(m.teams,state.meta);});
+    state.meta=metaByHero({...state.library,asOf:state.evaluationDate,
+      metaObservations:state.library.metaObservations.filter(row=>row.sourceId===state.library.mainRankingSourceId),
+      rankObservations:[]});state.data.maps.forEach(m=>{m.teams=orderTeams(m.teams,state.meta);});
     heroById=new Map(state.catalog.heroes.map(h=>[h.id,h]));pilotById=new Map(state.data.maps.map(m=>[m.mapId,m]));sourceById=new Map(state.data.sources.map(s=>[s.id,s]));
     const modes=[...new Map(state.catalog.maps.map(m=>[m.mode,m.modeName]))];
     for(const [value,label]of modes){const option=document.createElement('option');option.value=value;option.textContent=label;$('#mode').append(option);}

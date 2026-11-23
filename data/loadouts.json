@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "asOf": "2026-11-14",
+  "asOf": "2026-11-23",
   "policy": {
     "maxAgeCalendarMonths": 3,
     "fallback": "map_then_mode_then_general_then_unknown",
@@ -93,6 +93,34 @@
         [
           0,
           183
+        ]
+      ]
+    },
+    {
+      "id": "youtube:T-wYCVF7e4w",
+      "platform": "youtube",
+      "url": "https://www.youtube.com/watch?v=T-wYCVF7e4w",
+      "title": "(S56) The BEST BUILDS for ALL 108 BRAWLERS",
+      "author": "SpenLC - Brawl Stars",
+      "publishedAt": "2026-11-16",
+      "read": true,
+      "status": "selected_caption_chapters_read",
+      "reviewedRangesSeconds": [
+        [
+          38,
+          69
+        ],
+        [
+          713,
+          744
+        ],
+        [
+          2061,
+          2098
+        ],
+        [
+          2408,
+          2440
         ]
       ]
     }
@@ -3149,6 +3177,160 @@
       "patchStatus": "post_november_11_guide_read",
       "mapId": 15000025,
       "heroId": 16000006
+    },
+    {
+      "id": "loadout-nov23-1",
+      "heroEn": "8-Bit",
+      "slot": "gadget",
+      "optionEn": "Extra Credits",
+      "preference": "default",
+      "reason": "SpenLC 一般优先额外弹药，宝石模式偶尔见到另一选项。",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 41,
+      "endSeconds": 49,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000027
+    },
+    {
+      "id": "loadout-nov23-2",
+      "heroEn": "8-Bit",
+      "slot": "starPower",
+      "optionEn": "Boosted Booster",
+      "preference": "default",
+      "reason": "SpenLC 将强化增幅器视为通用选择。",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 49,
+      "endSeconds": 60,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000027
+    },
+    {
+      "id": "loadout-nov23-3",
+      "heroEn": "8-Bit",
+      "slot": "starPower",
+      "optionEn": "Plugged In",
+      "preference": "alternative",
+      "reason": "SpenLC 在宝石模式的高压对位提到这项备选。",
+      "condition": "遇上难打阵容，且优先保命和走位。",
+      "mode": "Gem Grab",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 52,
+      "endSeconds": 60,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000027
+    },
+    {
+      "id": "loadout-nov23-4",
+      "heroEn": "Chester",
+      "slot": "gadget",
+      "optionEn": "Candy Beans",
+      "preference": "default",
+      "reason": "SpenLC 将这项列为最常见选择，具体也看对位。",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 720,
+      "endSeconds": 729,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000063
+    },
+    {
+      "id": "loadout-nov23-5",
+      "heroEn": "Chester",
+      "slot": "starPower",
+      "optionEn": "Single Bellomania",
+      "preference": "default",
+      "reason": "SpenLC 认为这项输出更稳定。",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 724,
+      "endSeconds": 742,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000063
+    },
+    {
+      "id": "loadout-nov23-6",
+      "heroEn": "Mr. P",
+      "slot": "gadget",
+      "optionEn": "Service Bell",
+      "preference": "default",
+      "reason": "SpenLC 观察到近期训练赛更多使用这项，并认为护盾让其更通用。",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 2062,
+      "endSeconds": 2082,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000031
+    },
+    {
+      "id": "loadout-nov23-7",
+      "heroEn": "Mr. P",
+      "slot": "gadget",
+      "optionEn": "Porter Reinforcements",
+      "preference": "alternative",
+      "reason": "SpenLC 认为用额外搬运工牵制射手仍有价值。",
+      "condition": "对方有以单发消耗为主的射手。",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 2068,
+      "endSeconds": 2076,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000031
+    },
+    {
+      "id": "loadout-nov23-8",
+      "heroEn": "Mr. P",
+      "slot": "starPower",
+      "optionEn": "Handle With Care",
+      "preference": "default",
+      "reason": "SpenLC 仍推荐这项增加周期性伤害。",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 2082,
+      "endSeconds": 2091,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000031
+    },
+    {
+      "id": "loadout-nov23-9",
+      "heroEn": "Rico",
+      "slot": "gadget",
+      "optionEn": "Multiball Launcher",
+      "preference": "alternative",
+      "reason": "SpenLC 指出这项在遭遇突进时能补贴身伤害。",
+      "condition": "应对近身压迫和主动切入。",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 2411,
+      "endSeconds": 2426,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000004
+    },
+    {
+      "id": "loadout-nov23-10",
+      "heroEn": "Rico",
+      "slot": "starPower",
+      "optionEn": "Robo Retreat",
+      "preference": "default",
+      "reason": "SpenLC 认为这是近期更常用的星徽。",
+      "sourceId": "youtube:T-wYCVF7e4w",
+      "startSeconds": 2426,
+      "endSeconds": 2433,
+      "reviewed": true,
+      "reviewedAt": "2026-11-23",
+      "patchStatus": "post_november_11_guide_read",
+      "heroId": 16000004
     }
   ],
   "localizedNames": [
