@@ -1,4 +1,4 @@
-import {eligibleObservation, recentStrength, normalize, metaByHero} from './core.js?v=20261123';
+import {eligibleObservation, recentStrength, normalize, metaByHero} from './core.js?v=20261123-rank2';
 
 // A source's original ordinal order and letter groups are different data types.
 export function rankingSources(library) {
@@ -12,7 +12,7 @@ export function defaultRankingSource(library) {
  const preferred=tiers.find(s=>s.id===library.mainRankingSourceId);
  if(preferred)return preferred.id;
  const coverage=s=>new Set((library.metaObservations||[]).filter(r=>r.sourceId===s.id).map(r=>r.heroId)).size;
- return tiers.sort((a,b)=>Number(Boolean(b.hasCompleteTierBoard))-Number(Boolean(a.hasCompleteTierBoard))||coverage(b)-coverage(a))[0]?.id||sources[0]?.id||null;
+ return tiers.sort((a,b)=>Number(Boolean(a.referenceOnly))-Number(Boolean(b.referenceOnly))||Number(Boolean(b.hasCompleteTierBoard))-Number(Boolean(a.hasCompleteTierBoard))||coverage(b)-coverage(a))[0]?.id||sources[0]?.id||null;
 }
 export function rankingSourceLabel(source) {
  const author=source.rankingAuthor||source.author;
