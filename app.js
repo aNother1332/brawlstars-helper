@@ -118,7 +118,7 @@ function renderCurrentMapVideos(mapId){
 
 function renderDraftPanel(map, hasSquads) {
  const modelMap=draftMaps.get(map.id);
- const query=new URLSearchParams({v:'20261128-comic'});
+ const query=new URLSearchParams({v:'20261129-bp'});
  if(modelMap)query.set('map',modelMap);
  const standalone=`bp/index.html?${query}`;
  query.set('embed','1');

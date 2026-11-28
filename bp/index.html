@@ -7,21 +7,20 @@
 <title>荒野 BP · 简体中文工作台</title>
 <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = 'true';</script>
 <link rel="stylesheet" href="./style.css?v=20261128-comic">
-<link rel="stylesheet" href="./comic.css?v=20261128-comic">
+<link rel="stylesheet" href="./comic.css?v=20261129">
 <script src="./engine.js" defer></script>
-<script type="module" src="./app.js?v=20261128-comic"></script>
+<script type="module" src="./app.js?v=20261129"></script>
 </head>
 <body>
 <header class="masthead">
   <div class="shell mast-inner">
-    <a class="brand" href="#main"><i aria-hidden="true"></i><span>荒野<span class="brand-bp"> BP</span></span></a>
-    <span class="mast-divider"></span><span class="muted mast-label">排位工作台</span>
-    <span class="offline"><span></span> 本地计算</span>
+    <a class="brand" href="../"><i aria-hidden="true"></i><span>乱斗阵容<span class="brand-bp">研究室</span></span></a>
+    <a class="return-link" href="../">← 返回地图阵容</a>
   </div>
 </header>
 <main id="main" class="shell">
   <div class="intro">
-    <div><h1>排位<span>选阵</span></h1><p>录入禁选，随阵容查看地图强势英雄和克制关系。</p></div>
+    <div class="intro-copy"><h1>BP <span>智能推荐</span></h1><p>录入禁选，随阵容查看地图强势英雄和克制关系。</p></div>
     <div class="snapshot"><span>排位数据快照</span><strong id="sample"></strong><small id="sample-date"></small></div>
   </div>
   <noscript>请启用 JavaScript，以便在浏览器里计算 BP 建议。</noscript>

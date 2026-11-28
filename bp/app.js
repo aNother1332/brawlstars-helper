@@ -2,9 +2,9 @@ import { createHeroSearch } from './hero-search.js?v=20261128-comic';
 
 async function loadDraft() {
   const embedded = document.documentElement.dataset.embed === "true";
-  const catalogRequest = embedded
-    ? fetch("../data/catalog.json?v=20261123-rank2").then(response => response.ok ? response.json() : null).catch(() => null)
-    : Promise.resolve(null);
+  const catalogRequest = fetch("../data/catalog.json?v=20261123-rank2")
+    .then(response => response.ok ? response.json() : null)
+    .catch(() => null);
   const response = await fetch("./model.json?v=20261128");
   if (!response.ok) throw new Error("HTTP " + response.status);
   const [model,catalog] = await Promise.all([response.json(),catalogRequest]);
