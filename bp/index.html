@@ -6,9 +6,10 @@
 <meta name="description" content="使用 BotDrafts 排位模型的荒野乱斗简体中文 BP 工作台">
 <title>荒野 BP · 简体中文工作台</title>
 <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = 'true';</script>
-<link rel="stylesheet" href="./style.css?v=20261128">
+<link rel="stylesheet" href="./style.css?v=20261128-comic">
+<link rel="stylesheet" href="./comic.css?v=20261128-comic">
 <script src="./engine.js" defer></script>
-<script src="./app.js?v=20261128" defer></script>
+<script type="module" src="./app.js?v=20261128-comic"></script>
 </head>
 <body>
 <header class="masthead">
@@ -56,7 +57,7 @@
       <div class="section-head"><h2 id="roster-title">英雄库 <span class="muted count" id="count"></span></h2>
         <button id="pool-mode" class="button" type="button">配置我方英雄池</button></div>
       <div class="filters">
-        <input id="search" type="search" aria-label="搜索英雄" placeholder="搜索中文名、英文名或别名">
+        <input id="search" type="search" aria-label="按中文名、英文名、外号或拼音搜索英雄" placeholder="名字 / 外号 / 拼音" autocomplete="off">
         <select id="role" aria-label="英雄职业"><option value="">全部职业</option></select>
         <select id="sort" aria-label="英雄排序"><option value="usage">地图出场次数</option><option value="name">中文名排序</option></select>
       </div>

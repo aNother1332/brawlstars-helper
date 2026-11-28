@@ -1,9 +1,15 @@
-"use strict";
+import { createHeroSearch } from './hero-search.js?v=20261128-comic';
 
 async function loadDraft() {
+  const embedded = document.documentElement.dataset.embed === "true";
+  const catalogRequest = embedded
+    ? fetch("../data/catalog.json?v=20261123-rank2").then(response => response.ok ? response.json() : null).catch(() => null)
+    : Promise.resolve(null);
   const response = await fetch("./model.json?v=20261128");
   if (!response.ok) throw new Error("HTTP " + response.status);
-  const model = await response.json();
+  const [model,catalog] = await Promise.all([response.json(),catalogRequest]);
+  const portraits = new Map((catalog?.heroes || []).filter(hero => hero.image.startsWith("assets/"))
+    .map(hero => [hero.en.toUpperCase(),"../" + hero.image]));
   const engine = draftEngine(model);
   const element = id => document.getElementById(id);
   const zh = hero => model.heroesZh[hero];
@@ -12,9 +18,7 @@ async function loadDraft() {
     Artillery:["投弹手","#ffbf73"], Assassin:["刺客","#f19be7"], Controller:["控制","#97adff"],
     "Damage Dealer":["伤害输出","#ff9a89"], Marksman:["射手","#7be0e6"], Support:["辅助","#a2de95"], Tank:["坦克","#d3b7ff"],
   };
-  const aliases = {CROW:"乌鸦", "EL PRIMO":"拳王 表哥", DYNAMIKE:"炸弹麦克 炸弹老头", BO:"鹰眼",
-    "MR. P":"企鹅", "LARRY & LAWRIE":"双子", KIT:"猫咪 猫", ALLI:"艾莉",
-    SURGE:"机甲", CORDELIUS:"蘑菇", MORTIS:"铲子", "STARR NOVA":"星妙超新星"};
+  const searchHeroes = createHeroSearch(engine.heroes,zh);
   const teamName = {mine:"我方", enemy:"敌方"};
   const other = side => side === "mine" ? "enemy" : "mine";
   const number = value => value.toLocaleString("zh-CN");
@@ -25,7 +29,6 @@ async function loadDraft() {
   const teams = ["mine","enemy"];
   const params = new URLSearchParams(location.search);
   const requestedMap = params.get("map");
-  const embedded = document.documentElement.dataset.embed === "true";
   const hasMap = Object.hasOwn(model.maps, requestedMap);
   if (embedded && !hasMap) throw new Error("Map not in the model snapshot");
   const defaultMap = hasMap ? requestedMap : "Dueling Beetles";
@@ -49,6 +52,17 @@ async function loadDraft() {
     if (text !== undefined) result.textContent = text;
     if (className) result.className = className;
     return result;
+  }
+
+  function addPortrait(container, hero) {
+    const src = portraits.get(hero);
+    if (!src) return;
+    const image = node("img", undefined, "draft-portrait");
+    image.src = src;
+    image.alt = "";
+    image.loading = "lazy";
+    image.addEventListener("error", () => image.remove(), {once:true});
+    container.prepend(image);
   }
 
   for (const [mode, label] of Object.entries(modeLabels)) {
@@ -130,6 +144,7 @@ async function loadDraft() {
           button.append(node("span",String(step).padStart(2,"0"),"slot-order"));
           if (hero) {
             button.append(node("strong",zh(hero)),node("span","×","slot-remove"));
+            addPortrait(button,hero);
             button.title = "清空" + zh(hero);
           } else button.append(node("span","—"));
           button.onclick = () => {
@@ -217,22 +232,30 @@ async function loadDraft() {
       button.type = "button";
       const label = node("span");
       label.append(node("span",zh(row.hero),"rec-name"),node("span",reason(row,isBan,used,foePool,foes),"rec-desc"));
-      button.append(node("span",String(index+1),"rec-rank"),label,node("span",isBan ? "禁用" : "选入","rec-add"));
+      const rank = node("span",String(index+1),"rec-rank");
+      button.append(rank,label,node("span",isBan ? "禁用" : "选入","rec-add"));
+      if (portraits.has(row.hero)) {
+        const art = node("span",undefined,"rec-art");
+        rank.replaceWith(art);
+        art.append(rank);
+        addPortrait(art,row.hero);
+      }
       button.onclick = () => place(row.hero);
       zone.append(button);
     });
   }
 
-  const searchKey = text => text.toLowerCase().replace(/[\s.·&'’-]+/g,"");
   function renderRoster() {
     const {map} = state;
-    const search = searchKey(element("search").value);
+    const matches = searchHeroes(element("search").value);
     const role = element("role").value;
     const sort = element("sort").value;
     const available = engine.heroes.filter(hero => (!role || model.classes[hero] === role) &&
-      [hero,zh(hero),aliases[hero] || ""].some(text => searchKey(text).includes(search)));
+      (!matches || matches.has(hero)));
     const byName = (a,b) => zh(a).localeCompare(zh(b),"zh-CN");
-    available.sort(sort === "name" ? byName : (a,b) => engine.count(map,b)-engine.count(map,a) || byName(a,b));
+    const byUsage = (a,b) => engine.count(map,b)-engine.count(map,a) || byName(a,b);
+    const order = sort === "name" ? byName : byUsage;
+    available.sort((a,b) => (matches ? matches.get(b)-matches.get(a) : 0) || order(a,b));
     element("count").textContent = available.length + " / " + engine.heroes.length;
     element("pool-mode").setAttribute("aria-pressed",String(editingPool));
     element("pool-mode").textContent = editingPool ? "完成配置" : heroPool.size === engine.heroes.length ? "配置我方英雄池" : "我方英雄池 " + heroPool.size;
@@ -251,6 +274,7 @@ async function loadDraft() {
       button.style.setProperty("--role",color);
       const title = node("span",undefined,"hero-main");
       title.append(node("span",zh(hero),"hero-name"));
+      addPortrait(title,hero);
       const sample = model.rec.byMap[hero]?.[map];
       const status = !editingPool && forbidden.has(hero) && !canPlace(hero) ? "已禁选" : label + " · " + (sample?.[0] ? "胜 " + (sample[1]*100/sample[0]).toFixed(0) + "%" : "无样本");
       button.title = zh(hero) + " · " + label + " · 地图出场 " + number(engine.count(map,hero)) + " 组";
@@ -299,7 +323,8 @@ async function loadDraft() {
     state = defaultDraft(state.map,state.first);
     element("heroes").scrollTop = 0;
   });
-  element("search").oninput = renderRoster;
+  element("search").oninput = event => { if (!event.isComposing) renderRoster(); };
+  element("search").oncompositionend = renderRoster;
   element("role").onchange = renderRoster;
   element("sort").onchange = renderRoster;
   element("pool-mode").onclick = () => {

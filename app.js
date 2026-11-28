@@ -118,8 +118,9 @@ function renderCurrentMapVideos(mapId){
 
 function renderDraftPanel(map, hasSquads) {
  const modelMap=draftMaps.get(map.id);
- const query=new URLSearchParams(modelMap?{map:modelMap}:{});
- const standalone=`bp/index.html${modelMap?'?'+query:''}`;
+ const query=new URLSearchParams({v:'20261128-comic'});
+ if(modelMap)query.set('map',modelMap);
+ const standalone=`bp/index.html?${query}`;
  query.set('embed','1');
  return `<section class="draft-section" aria-labelledby="draft-title">
   <div class="draft-heading"><h3 id="draft-title">BP 智能推荐</h3><div>

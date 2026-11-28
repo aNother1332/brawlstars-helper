@@ -117,20 +117,3 @@ footer p {margin-top:7px;max-width:68ch}
  .hero-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
  .button {padding-inline:8px} footer {gap:8px}
 }
-
-:root[data-embed="true"] {
-  --bg:#241621;
-  --panel:#30202c;
-  --inset:#231923;
-  --line:#664150;
-  --lime:#ffd63d;
-}
-[data-embed="true"] body {background:var(--bg)}
-[data-embed="true"] .masthead,[data-embed="true"] .map-label {display:none}
-[data-embed="true"] .shell {width:calc(100% - 20px)}
-[data-embed="true"] .intro {margin:10px 0;align-items:start}
-[data-embed="true"] .intro h1,[data-embed="true"] .intro p {display:none}
-[data-embed="true"] .snapshot {display:flex;align-items:baseline;gap:4px 9px;flex-wrap:wrap;border:0;padding:0}
-[data-embed="true"] .snapshot strong {font-size:15px}
-[data-embed="true"] .panel {border-radius:8px}
-[data-embed="true"] footer {padding-bottom:14px}
