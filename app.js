@@ -3,6 +3,7 @@ import { indexMapKnowledge } from './knowledge.js';
 import { rankingSources, rankingView, defaultRankingSource, rankingSourceLabel } from './rankings.js?v=20261123-rank2';
 import { casesForMap, professionalReferenceForTeam } from './professional.js';
 import { resolveLoadout, loadoutName } from './loadouts.js';
+import { draftMaps } from './bp-maps.js?v=20261128';
 
 const $ = s => document.querySelector(s);
 let storage;
@@ -10,6 +11,7 @@ try { storage=globalThis.localStorage; } catch { storage={getItem:()=>null,setIt
 const state = { catalog:null, data:null, patches:null, library:null, meta:new Map(), knowledge:new Map(), researchOnly:false, evaluationDate:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()), mapId:15000007, team:0, pilotOnly:true, favoritesOnly:false,
   favorites:new Set(loadSaved(storage,'brawl-favorites',[]).filter?.(x=>Number.isInteger(x)) ?? []) };
 let heroById, pilotById, sourceById;
+let draftResizeObserver;
 let rankingSource, rankingQuery='', rankingClass='';
 const glyph = {'Gem Grab':'◆','Bounty':'✦','Brawl Ball':'◉','Heist':'▣','Hot Zone':'◎','Knockout':'◇','Wipeout':'✧'};
 const modeHints = {'Gem Grab':'持宝 · 控线 · 创造空间','Bounty':'远程 · 交换 · 生存','Brawl Ball':'控场 · 推进 · 射门','Heist':'守家 · 施压 · 金库输出','Hot Zone':'占区 · 控场 · 持续压制','Knockout':'生存 · 配合 · 淘汰','Wipeout':'击杀 · 生存 · 交换'};
@@ -40,8 +42,9 @@ function renderList() {
 }
 function selectMap(id, updateUrl=true) {
   if(!state.catalog.maps.some(m=>m.id===id))return;
-  state.mapId=id;state.team=0;state.professionalCaseId=null;
   if(updateUrl){const url=new URL(location.href);url.searchParams.set('map',id);history.replaceState(null,'',url);}
+  if(id===state.mapId)return;
+  state.mapId=id;state.team=0;state.professionalCaseId=null;
   renderList();renderContent();renderRankingRows();
 }
 function renderRankings(){
@@ -113,21 +116,59 @@ function renderCurrentMapVideos(mapId){
  }).join('')}</section>`;
 }
 
+function renderDraftPanel(map, hasSquads) {
+ const modelMap=draftMaps.get(map.id);
+ const query=new URLSearchParams(modelMap?{map:modelMap}:{});
+ const standalone=`bp/index.html${modelMap?'?'+query:''}`;
+ query.set('embed','1');
+ return `<section class="draft-section" aria-labelledby="draft-title">
+  <div class="draft-heading"><h3 id="draft-title">BP 智能推荐</h3><div>
+   ${hasSquads?'<a href="#squad-recommendations">看三人阵容 ↓</a>':''}
+   <a href="${e(standalone)}" target="_blank" rel="noopener">打开独立工作台 ↗</a>
+  </div></div>
+  ${modelMap?`<iframe id="draft-frame" title="${e(map.name)} BP 智能推荐" src="bp/index.html?${e(query)}"></iframe>`:
+   '<p class="draft-unavailable">BotDrafts 模型快照暂未覆盖这张地图。</p>'}
+ </section>`;
+}
+
+function observeDraftSize() {
+ const frame=$('#draft-frame');
+ frame?.addEventListener('load',()=>{
+   draftResizeObserver?.disconnect();
+   const content=frame.contentDocument?.getElementById('main');
+   if(!content)return;
+   const resize=()=>{frame.style.height=`${Math.ceil(content.getBoundingClientRect().bottom)}px`;};
+   draftResizeObserver=new ResizeObserver(resize);
+   draftResizeObserver.observe(content);
+   resize();
+ });
+}
+
 function renderContent() {
+  draftResizeObserver?.disconnect();
   const m=state.catalog.maps.find(m=>m.id===state.mapId), p=pilotById.get(m.id), knowledge=state.knowledge.get(m.id);
   $('#content').innerHTML=`<div class="breadcrumb">选定你的主场 <span>/</span> ${e(m.modeName)} <span>/</span><span>${e(m.name)}</span></div>
   <div class="map-title-row"><div><div class="mode-overline">${e(m.mode.toUpperCase())} / CLASSIC 3V3</div><h2>${e(m.name)}</h2><span class="en">${e(m.en)}</span></div><div class="map-actions"><button id="favorite-map" class="action" aria-pressed="${state.favorites.has(m.id)}">${state.favorites.has(m.id)?'★ 已收藏':'☆ 收藏'}</button><button id="share-map" class="action" aria-label="复制当前地图链接">↗ 分享</button></div></div>
   <div class="battle-stage"><section class="map-overview" aria-label="地图分析"><div class="map-card-label"><span>战术地图</span><small>THE BATTLEGROUND</small></div><div class="map-visual">${picture(m.image,m.name+'地图画面')}<span class="map-caption">点击放大地图 ⤢</span></div><div class="map-explanation"><span class="mode-chip">${glyph[m.mode]} ${e(m.modeName)}</span><h3>${e(modeHints[m.mode]||'地图与模式分析')}</h3><details class="map-intel" ${matchMedia('(min-width: 701px)').matches?'open':''}><summary>地图特点与打法 <span aria-hidden="true">＋</span></summary><p>${e(p?.terrain||'这张地图已收录基础资料。阵容分析仍在整理，请根据模式目标核对地图特点。')}</p><div class="tags">${(p?.tags||[m.disabled?'资料标记为停用':'非停用资料','排位轮换未核实']).map(t=>`<span class="tag">${e(t)}</span>`).join('')}</div><p class="objective">${e(p?.objective||'当前没有经过复核的三人阵容，不从其他同名地图套用推荐。')}</p></details></div></section>
-  ${p ? `<section class="squads-section" aria-label="三人阵容"><div class="section-heading"><div><h3>三个人，一套配合<small>BUILD YOUR SQUAD</small></h3><p>先看职责，再选英雄。配合，才是关键。</p></div><span class="section-number">01</span></div>${renderSquadTabs(p)}<div id="team-container"></div></section>`:
-  `<div class="empty"><span class="eyebrow">IN THE LIBRARY</span><h3>地图已收录，阵容仍在研究</h3><p>尚无这张地图的已整理阵容。我们不会把缺少依据的组合当成推荐。</p><p><a href="${e(safeUrl(m.source))}" target="_blank" rel="noopener noreferrer">查看原始地图资料 ↗</a></p><button class="action primary back-to-pilots" id="back-pilots">查看已有阵容的地图 →</button></div>`}</div>
+  <div class="battle-analysis">${renderDraftPanel(m,Boolean(p))}
+  ${p ? `<section id="squad-recommendations" class="squads-section" aria-label="三人阵容"><div class="section-heading"><div><h3>三个人，一套配合<small>BUILD YOUR SQUAD</small></h3><p>先看职责，再选英雄。配合，才是关键。</p></div><span class="section-number">01</span></div>${renderSquadTabs(p)}<div id="team-container"></div></section>`:
+  `<div class="empty"><span class="eyebrow">IN THE LIBRARY</span><h3>地图已收录，阵容仍在研究</h3><p>尚无这张地图的已整理阵容。我们不会把缺少依据的组合当成推荐。</p><p><a href="${e(safeUrl(m.source))}" target="_blank" rel="noopener noreferrer">查看原始地图资料 ↗</a></p><button class="action primary back-to-pilots" id="back-pilots">查看已有阵容的地图 →</button></div>`}</div></div>
   ${renderCurrentMapVideos(m.id)}
   ${m.disabled?'<div class="version-note"><strong>历史地图资料</strong>数据源将这张地图标记为停用；请勿据此判断当前排位可选地图。</div>':''}
   ${p ? `<div class="version-note"><strong>◷ 选角与配合</strong><span>带「全球总决赛实选」的阵容保留原对手与轮次。其余本季方案依据地图、英雄机制及可用的排位资料推演。请结合对位和国服实际轮换使用。</span></div><section class="evidence-section"><div class="section-heading"><div><h3>推荐从哪里来<small>SOURCES & REASONING</small></h3><p>保留条件，也保留分歧。把每个观点放回它的来源。</p></div><span class="section-number">02</span></div>${renderSources(p)}${renderCandidates(p)}</section>`:''}`;
   if(!p&&knowledge){$('.empty').remove();$('.map-intel>p').textContent=knowledge.evidence[0].summary;}
   if(p){const summary=document.createElement('p');summary.className='coverage-summary';summary.textContent=`${p.teams.filter(t=>t.seasonId===state.data.currentSeasonId).length} 套本季阵容 · ${knowledge?.sourceCount||0} 个已读地图来源${p.overallStatus?.includes('仅Wiki')?' · 仅无日期Wiki候选，作为实验方案':''} · 不代表当前排位轮换`;$('.map-overview').append(summary);}
+  observeDraftSize();
   attachImageFallbacks($('#content'));
   if(state.catalog.maps.filter(row=>row.en===m.en&&row.mode===m.mode&&!row.disabled).length>1){$('.map-title-row .en').textContent+=` · 地图 ID ${m.id}`;}
-  $('#favorite-map').addEventListener('click',()=>{state.favorites.has(m.id)?state.favorites.delete(m.id):state.favorites.add(m.id);save('brawl-favorites',[...state.favorites]);renderList();renderContent();});
+  $('#favorite-map').addEventListener('click',event=>{
+    const button=event.currentTarget, favorite=!state.favorites.has(m.id);
+    if(favorite)state.favorites.add(m.id);else state.favorites.delete(m.id);
+    save('brawl-favorites',[...state.favorites]);
+    button.setAttribute('aria-pressed',String(favorite));
+    button.textContent=favorite?'★ 已收藏':'☆ 收藏';
+    renderList();
+  });
   $('#share-map').addEventListener('click',()=>copy(location.href,'地图链接已复制'));
   $('.map-visual img')?.addEventListener('click',()=>showDialog(`<div class="dialog-copy"><h2>${e(m.name)}</h2><p>${e(m.modeName)} · ${e(m.en)}</p>${picture(m.image,m.name+'地图','dialog-map')}<p><a href="${e(safeUrl(m.source))}" target="_blank" rel="noopener noreferrer">原始地图资料 ↗</a></p></div>`));
   $('#back-pilots')?.addEventListener('click',()=>{state.pilotOnly=true;state.researchOnly=false;$('#search').value='';$('#mode').value='';state.favoritesOnly=false;updateFilters();selectMap(15000007);});
@@ -364,7 +405,7 @@ async function copy(text,message){try{await navigator.clipboard.writeText(text);
 function updateFilters(){for(const [selector,active]of[['#pilot-toggle',state.pilotOnly],['#research-toggle',state.researchOnly],['#all-toggle',!state.pilotOnly&&!state.researchOnly],['#favorites-toggle',state.favoritesOnly]]){const b=$(selector);b.classList.toggle('active',active);b.setAttribute('aria-pressed',active);}renderList();}
 function showAbout(){
  const count=state.data.maps.reduce((n,m)=>n+m.teams.length,0),read=state.library.sources.filter(s=>s.read),videos=state.library.sources.filter(s=>['bilibili','youtube'].includes(s.platform)),web=state.library.sources.filter(s=>s.platform==='web');
- showDialog(`<div class="dialog-copy"><span class="eyebrow">ABOUT THE LAB</span><h2>先看依据，再看阵容。</h2><p>为中等偏上玩家的三人组队设计。以攻略证据、地图结构和职责互补整理方案，不提供交互式 BP；职业选禁作为配合案例学习，不声称已经算出当前最强阵容。</p><div class="method-stat"><div><strong>${state.knowledge.size}</strong>有资料的地图</div><div><strong>${state.data.maps.length}</strong>有阵容的地图</div><div><strong>${count}</strong>阵容方案</div></div><h3>证据与验证状态</h3><p>${e(state.data.notice)}</p><p>资料库有 ${videos.length} 条视频来源（已读取 ${read.filter(s=>['bilibili','youtube'].includes(s.platform)).length} 条）和 ${web.length} 条网页来源。只有明确标记的来源核对过关键画面；自动字幕、音频转写可能误认专名。网页地图样本用于候选筛选，不当作英雄综合强度排名或三人队胜率。</p><h3>时效、分歧与地图变体</h3><p>英雄强度按使用当天滚动筛选三个月；地图结构可以参考旧资料，但仍需核对是否改动。超级猪猪等变体不自动套用到普通地图。综合榜只在地图和配合适配相同的方案内微调，作者分歧保留。</p><h3>资料更新与名称</h3><p>基础游戏数据生成于 ${e(state.catalog.generatedAt.slice(0,10))}，抓取于 ${e(state.catalog.fetchedOn)}。${e(state.catalog.localeNote)} 当前排位轮换与国服完整补丁同步仍需单独核实。</p><h3>隐私与反馈</h3><p>收藏和实战反馈只存本机浏览器，支持导出。清除网站数据会删除记录。无账号、无分析追踪。</p><h3>素材来源</h3><p>地图和头像来自Brawlify公开仓库，素材归Supercell及相关权利人所有。本工具与Supercell无隶属关系。</p><p><a href="https://brawlapi.com/api" target="_blank" rel="noopener noreferrer">BrawlAPI ↗</a> · <a href="https://github.com/Brawlify/CDN" target="_blank" rel="noopener noreferrer">Brawlify CDN ↗</a></p></div>`);
+ showDialog(`<div class="dialog-copy"><span class="eyebrow">ABOUT THE LAB</span><h2>先看依据，再看阵容。</h2><p>为中等偏上玩家的三人组队设计。以攻略证据、地图结构和职责互补整理方案，支持 BotDrafts 交互式 BP、三人阵容和职业选角案例。</p><div class="method-stat"><div><strong>${state.knowledge.size}</strong>有资料的地图</div><div><strong>${state.data.maps.length}</strong>有阵容的地图</div><div><strong>${count}</strong>阵容方案</div></div><h3>证据与验证状态</h3><p>${e(state.data.notice)}</p><p>资料库有 ${videos.length} 条视频来源（已读取 ${read.filter(s=>['bilibili','youtube'].includes(s.platform)).length} 条）和 ${web.length} 条网页来源。只有明确标记的来源核对过关键画面；自动字幕、音频转写可能误认专名。网页地图样本用于候选筛选，不当作英雄综合强度排名或三人队胜率。</p><h3>时效、分歧与地图变体</h3><p>英雄强度按使用当天滚动筛选三个月；地图结构可以参考旧资料，但仍需核对是否改动。超级猪猪等变体不自动套用到普通地图。综合榜只在地图和配合适配相同的方案内微调，作者分歧保留。</p><h3>资料更新与名称</h3><p>基础游戏数据生成于 ${e(state.catalog.generatedAt.slice(0,10))}，抓取于 ${e(state.catalog.fetchedOn)}。${e(state.catalog.localeNote)} 当前排位轮换与国服完整补丁同步仍需单独核实。</p><h3>隐私与反馈</h3><p>收藏和实战反馈只存本机浏览器，支持导出。清除网站数据会删除记录。无账号、无分析追踪。</p><h3>素材来源</h3><p>地图和头像来自Brawlify公开仓库，素材归Supercell及相关权利人所有。本工具与Supercell无隶属关系。</p><p><a href="https://brawlapi.com/api" target="_blank" rel="noopener noreferrer">BrawlAPI ↗</a> · <a href="https://github.com/Brawlify/CDN" target="_blank" rel="noopener noreferrer">Brawlify CDN ↗</a></p></div>`);
 }
 
 async function init(){

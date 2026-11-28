@@ -64,3 +64,13 @@ footer{max-width:1496px;border:0;color:#ffe6bf;font-size:10px;line-height:1.9;te
 
 .rank-hero .hero-placeholder{width:46px;height:46px;min-height:0;flex-shrink:0;display:grid;place-items:center;border:2px solid var(--ink);border-radius:4px;background:#e6dcf3;color:var(--ink);font-size:22px;line-height:1}
 @media(max-width:650px){.tier-board .rank-hero .hero-placeholder{width:36px;height:36px;font-size:18px}}
+
+.battle-analysis{min-width:0;display:grid;gap:24px}
+.draft-section{min-width:0;background:#241621;color:#fff2d6;border:3px solid var(--ink);border-radius:7px;box-shadow:4px 6px 0 #7d272d;overflow:hidden}
+.draft-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:9px 12px;background:#ffd63d;color:#241621;border-bottom:3px solid var(--ink)}
+.draft-heading h3{margin:0;font-size:clamp(19px,2.2vw,25px)}
+.draft-heading>div{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:700}
+.draft-heading a{text-underline-offset:3px}
+.draft-section iframe{display:block;width:100%;height:535px;border:0}
+.draft-unavailable{margin:0;padding:16px 13px;font-size:14px}
+#squad-recommendations{scroll-margin-top:20px}

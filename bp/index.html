@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="使用 BotDrafts 排位模型的荒野乱斗简体中文 BP 工作台">
+<title>荒野 BP · 简体中文工作台</title>
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = 'true';</script>
+<link rel="stylesheet" href="./style.css?v=20261128">
+<script src="./engine.js" defer></script>
+<script src="./app.js?v=20261128" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="shell mast-inner">
+    <a class="brand" href="#main"><i aria-hidden="true"></i><span>荒野<span class="brand-bp"> BP</span></span></a>
+    <span class="mast-divider"></span><span class="muted mast-label">排位工作台</span>
+    <span class="offline"><span></span> 本地计算</span>
+  </div>
+</header>
+<main id="main" class="shell">
+  <div class="intro">
+    <div><h1>排位<span>选阵</span></h1><p>录入禁选，随阵容查看地图强势英雄和克制关系。</p></div>
+    <div class="snapshot"><span>排位数据快照</span><strong id="sample"></strong><small id="sample-date"></small></div>
+  </div>
+  <noscript>请启用 JavaScript，以便在浏览器里计算 BP 建议。</noscript>
+  <section class="panel board" aria-labelledby="board-title">
+    <div class="section-head">
+      <h2 id="board-title">BP 面板</h2>
+      <div class="actions"><button id="undo" class="button" type="button">撤销</button><button id="reset" class="button" type="button">重置 BP</button></div>
+    </div>
+    <div class="settings">
+      <label class="map-label"><span>比赛地图</span><select id="map"></select></label>
+      <div class="first-wrap"><span id="first-label">先选方</span><div class="toggle" role="group" aria-labelledby="first-label"><button type="button" data-first="mine">我方先选</button><button type="button" data-first="enemy">敌方先选</button></div></div>
+      <div id="map-detail" class="map-detail"></div>
+    </div>
+    <div class="teams" id="teams"></div>
+    <div class="progress">
+      <div id="status" aria-live="polite">正在加载 BP 数据…</div>
+      <button id="skip" class="button" type="button">进入选人</button>
+    </div>
+  </section>
+  <div class="workspace">
+    <section class="panel recommendations" aria-labelledby="rec-title">
+      <div class="section-head"><h2 id="rec-title">推荐</h2><span class="chip" id="rec-side"></span></div>
+      <div class="win">
+        <div class="win-label"><span>阵容预估胜率</span><small id="win-context"></small></div>
+        <div class="win-numbers"><strong id="win-mine"></strong><strong id="win-enemy"></strong></div>
+        <div class="win-track" aria-hidden="true"><div id="win-meter"></div></div>
+        <div class="win-label muted"><span>我方</span><span>敌方</span></div>
+      </div>
+      <p id="plan" hidden></p>
+      <div id="recommendations"></div>
+    </section>
+    <section class="panel roster" aria-labelledby="roster-title">
+      <div class="section-head"><h2 id="roster-title">英雄库 <span class="muted count" id="count"></span></h2>
+        <button id="pool-mode" class="button" type="button">配置我方英雄池</button></div>
+      <div class="filters">
+        <input id="search" type="search" aria-label="搜索英雄" placeholder="搜索中文名、英文名或别名">
+        <select id="role" aria-label="英雄职业"><option value="">全部职业</option></select>
+        <select id="sort" aria-label="英雄排序"><option value="usage">地图出场次数</option><option value="name">中文名排序</option></select>
+      </div>
+      <div id="pool-toolbar" class="pool-toolbar" hidden><span id="pool-summary"></span><button type="button" class="button" id="pool-all">全选</button><button type="button" class="button" id="pool-none">清空</button></div>
+      <div id="heroes" class="hero-grid"></div>
+    </section>
+  </div>
+  <footer>
+    <details>
+      <summary>数据来源与模型说明</summary>
+      <p>BP 建议使用 BotDrafts 网页公开下发的高段位排位模型参数，综合英雄强度、地图适配、队友协同和敌方克制，并估算对手可能的后续反选。低出场样本的影响会折减。推荐排序与阵容胜率是两种不同的计算，胜率会随录入的阵容更新。</p>
+      <p>英雄和地图名称采用游戏简体中文文本，保留英文方便对照。当前版本使用固定数据快照。历史对局、玩家查询、语音教练和截图识别可在原站查阅。</p>
+      <p><a href="https://botdrafts.pages.dev/" target="_blank" rel="noopener">BotDrafts 原站</a> · <a href="https://brawlapi.com/" target="_blank" rel="noopener">BrawlAPI 名称数据</a></p>
+    </details>
+    <span>非官方玩家工具</span>
+  </footer>
+</main>
+</body>
+</html>
