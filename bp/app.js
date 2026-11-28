@@ -1,4 +1,4 @@
-import { createHeroSearch } from './hero-search.js?v=20261128-comic';
+import { createHeroSearch } from './hero-search.js?v=20261129-initials';
 
 async function loadDraft() {
   const embedded = document.documentElement.dataset.embed === "true";
@@ -116,6 +116,7 @@ async function loadDraft() {
       const order = phase === "bans" && !state.startedPicks
         ? [...banOrder, ...pickOrder()] : pickOrder();
       state.slot = firstEmpty(order);
+      element("search").value = "";
     });
   }
 

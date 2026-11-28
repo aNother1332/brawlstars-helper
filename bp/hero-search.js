@@ -54,9 +54,13 @@ const aliases = {
 };
 
 const textKey = value => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const pinyinOptions = {toneType:'none', nonZh:'consecutive'};
 const soundKey = value => textKey(globalThis.pinyinPro.pinyin(value.normalize('NFKC'),{
-  toneType:'none', nonZh:'consecutive',
+  ...pinyinOptions,
 }).normalize('NFD').replace(/\p{M}/gu,''));
+const initialKey = value => textKey(globalThis.pinyinPro.pinyin(value.normalize('NFKC'),{
+  ...pinyinOptions, pattern:'first',
+}));
 
 export function createHeroSearch(heroes, localizedName) {
   const index = heroes.map(hero => {
@@ -69,19 +73,23 @@ export function createHeroSearch(heroes, localizedName) {
       aliases: otherNames.map(textKey),
       all: labels.map(textKey),
       sounds: labels.map(soundKey),
+      initials: labels.filter(label => /\p{Script=Han}/u.test(label)).map(initialKey),
     };
   });
   return query => {
     const literal = textKey(query);
     if (!literal) return null;
     const phonetic = soundKey(query);
+    const initials = /^[a-z0-9]+$/.test(literal) ? literal : '';
     const matches = new Map();
     for (const row of index) {
-      if (row.official.includes(literal)) matches.set(row.hero,5);
-      else if (row.aliases.includes(literal)) matches.set(row.hero,4);
-      else if (row.all.some(label => label.includes(literal))) matches.set(row.hero,3);
-      else if (phonetic && row.sounds.includes(phonetic)) matches.set(row.hero,2);
-      else if (phonetic.length >= 3 && row.sounds.some(label => label.includes(phonetic))) matches.set(row.hero,1);
+      if (row.official.includes(literal)) matches.set(row.hero,7);
+      else if (row.aliases.includes(literal)) matches.set(row.hero,6);
+      else if (row.all.some(label => label.includes(literal))) matches.set(row.hero,5);
+      else if (phonetic && row.sounds.includes(phonetic)) matches.set(row.hero,4);
+      else if (initials && row.initials.includes(initials)) matches.set(row.hero,3);
+      else if (phonetic.length >= 3 && row.sounds.some(label => label.includes(phonetic))) matches.set(row.hero,2);
+      else if (initials && row.initials.some(label => label.startsWith(initials))) matches.set(row.hero,1);
     }
     return matches;
   };
